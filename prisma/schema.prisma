@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  PENDIENTE
+  PRESTAMISTA
+  EMISOR
+  ADMIN
+}
+
+enum EstadoCuenta {
+  PENDIENTE_APROBACION
+  ACTIVA
+  RECHAZADA
+  SUSPENDIDA
+}
+
+enum EstadoFactura {
+  PENDIENTE_REVISION
+  EN_OFERTA
+  OFERTA_ACEPTADA
+  FINANCIADA
+  COBRADA
+  RECHAZADA_ADMIN
+  VENCIDA_IMPAGA
+}
+
+enum EstadoOferta {
+  PENDIENTE
+  ACEPTADA
+  RECHAZADA
+  VENCIDA
+  PAGADA
+}
+
+enum NivelRiesgo {
+  BAJO
+  MEDIO
+  ALTO
+}
+
+model Usuario {
+  id               String       @id @default(cuid())
+  googleId         String       @unique
+  email            String       @unique
+  nombre           String
+  avatarUrl        String?      @db.Text
+  rol              Rol          @default(PENDIENTE)
+  estadoCuenta     EstadoCuenta @default(PENDIENTE_APROBACION)
+  cuit             String?
+  razonSocial      String?
+  telefono         String?
+  aliasBancario    String?
+  banco            String?
+  aprobadoPorId    String?
+  aprobadoPor      Usuario?     @relation("Aprobaciones", fields: [aprobadoPorId], references: [id])
+  usuariosAprobados Usuario[]   @relation("Aprobaciones")
+  fechaAprobacion  DateTime?
+  facturasEmitidas  Factura[]   @relation("FacturasEmisor")
+  facturasRevisadas Factura[]   @relation("FacturasRevisor")
+  ofertas          Oferta[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([rol, estadoCuenta])
+}
+
+model Sponsor {
+  id          String      @id @default(cuid())
+  razonSocial String
+  cuit        String      @unique
+  nivelRiesgo NivelRiesgo @default(MEDIO)
+  habilitado  Boolean     @default(true)
+  notas       String?     @db.Text
+  facturas    Factura[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Factura {
+  id                  String        @id @default(cuid())
+  numero              String        @unique
+  emisorId            String
+  emisor              Usuario       @relation("FacturasEmisor", fields: [emisorId], references: [id])
+  sponsorId           String
+  sponsor             Sponsor       @relation(fields: [sponsorId], references: [id])
+  concepto            String        @db.Text
+  montoNeto           Decimal       @db.Decimal(14, 2)
+  cae                 String?
+  tipoComprobante     String?
+  puntoVenta          String?
+  nroComprobante      String?
+  aliasBancarioEmisor String?
+  bancoEmisor         String?
+  fechaEmision        DateTime
+  fechaVencimiento    DateTime
+  estado              EstadoFactura @default(PENDIENTE_REVISION)
+  motivoRechazo       String?       @db.Text
+  revisadoPorId       String?
+  revisadoPor         Usuario?      @relation("FacturasRevisor", fields: [revisadoPorId], references: [id])
+  fechaRevision       DateTime?
+  archivoPdfUrl       String?       @db.Text
+  ofertas             Oferta[]
+  ofertaGanadoraId    String?       @unique
+  ofertaGanadora      Oferta?       @relation("OfertaGanadora", fields: [ofertaGanadoraId], references: [id])
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([estado])
+  @@index([emisorId])
+}
+
+model Oferta {
+  id              String       @id @default(cuid())
+  facturaId       String
+  factura         Factura      @relation(fields: [facturaId], references: [id])
+  prestamistaId   String
+  prestamista     Usuario      @relation(fields: [prestamistaId], references: [id])
+  montoOfrecido   Decimal      @db.Decimal(14, 2)
+  estado          EstadoOferta @default(PENDIENTE)
+  venceEn         DateTime
+  comprobanteUrl  String?      @db.Text
+  nroOperacion    String?
+  facturaGanadora Factura?     @relation("OfertaGanadora")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([facturaId, estado])
+  @@index([prestamistaId])
+}
+
+model ConfiguracionGlobal {
+  clave       String   @id
+  valor       String   @db.Text
+  descripcion String?  @db.Text
+  categoria   String   @default("general")
+  updatedAt   DateTime @updatedAt
+}
+
+model TramoTasa {
+  id             String      @id @default(cuid())
+  plazoDiasMin   Int
+  plazoDiasMax   Int
+  nivelRiesgo    NivelRiesgo
+  tasaPorcentaje Decimal     @db.Decimal(5, 2)
+  activo         Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
