@@ -1,26 +1,1979 @@
-
-
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Yerbal</title>
-  <style>
-    body { font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #F5F1E6; }
-    .card { text-align: center; }
-    h1 { font-size: 2.5rem; color: #1B3A2B; margin-bottom: 0.5rem; }
-    p { color: #666; margin-bottom: 2rem; }
-    a { display: inline-block; padding: 0.85rem 2rem; background: #1B3A2B; color: #fff; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 1rem; }
-    a:hover { background: #15301f; }
-  </style>
+<meta charset="UTF-8">
+<title>Yerbal — Mercado de Facturas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --verde-monte:#1B3A2B;
+  --crema:#F5F1E6;
+  --verde-yerba:#7C9A4C;
+  --terracota:#C17A3D;
+  --marron:#3D2817;
+  --crema-2:#EDE7D6;
+  --linea: rgba(61,40,23,0.18);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--crema);
+  color:var(--marron);
+  font-family:'Space Grotesk', sans-serif;
+  min-height:100vh;
+}
+.app{display:flex;min-height:100vh;}
+
+/* ---------- NAV LATERAL ---------- */
+.nav{
+  width:220px;
+  background:var(--verde-monte);
+  color:var(--crema);
+  padding:28px 18px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.brand{
+  font-family:'Fraunces', serif;
+  font-size:26px;
+  font-weight:600;
+  margin-bottom:4px;
+  display:flex; align-items:baseline; gap:6px;
+}
+.brand .dot{color:var(--verde-yerba); font-size:30px;}
+.tagline{
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  opacity:.6;
+  margin-bottom:28px;
+}
+.navitem{
+  padding:10px 12px;
+  border-radius:6px;
+  font-size:14px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  opacity:.75;
+  transition:.15s;
+}
+.navitem:hover{opacity:1; background:rgba(255,255,255,0.06);}
+.navitem.active{
+  opacity:1;
+  background:rgba(255,255,255,0.1);
+  border-left:3px solid var(--verde-yerba);
+  padding-left:9px;
+}
+.navitem .ico{width:18px; text-align:center; font-family:'JetBrains Mono';}
+.navrole{
+  margin-top:auto;
+  border-top:1px solid rgba(255,255,255,0.15);
+  padding-top:16px;
+}
+.roleswitch{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  opacity:.55;
+  margin-bottom:8px;
+}
+.roleopt{
+  font-size:13px;
+  padding:7px 10px;
+  border-radius:6px;
+  cursor:pointer;
+  margin-bottom:3px;
+  opacity:.7;
+}
+.roleopt.active{
+  background:var(--verde-yerba);
+  color:var(--verde-monte);
+  font-weight:600;
+  opacity:1;
+}
+
+/* ---------- MAIN ---------- */
+.main{flex:1; padding:36px 44px; max-width:1100px;}
+.screen{display:none;}
+.screen.active{display:block; animation:fade .25s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+h1{
+  font-family:'Fraunces', serif;
+  font-size:32px;
+  margin:0 0 6px;
+  color:var(--verde-monte);
+}
+.subtitle{color:var(--marron); opacity:.65; font-size:14.5px; margin-bottom:28px;}
+
+/* sello de timbre */
+.sello{
+  position:absolute;
+  border:2px solid var(--terracota);
+  color:var(--terracota);
+  border-radius:50%;
+  width:84px;height:84px;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+  font-family:'Space Grotesk';
+  font-weight:700;
+  font-size:10.5px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  transform:rotate(-14deg);
+  opacity:.9;
+  line-height:1.15;
+  background:rgba(193,122,61,0.04);
+}
+.sello::before{
+  content:'';
+  position:absolute;
+  inset:6px;
+  border:1px dashed var(--terracota);
+  border-radius:50%;
+}
+.sello.pendiente{border-color:var(--marron); color:var(--marron); opacity:.5;}
+.sello.pendiente::before{border-color:var(--marron);}
+.sello.rechazada{border-color:#9B3B3B; color:#9B3B3B;}
+.sello.rechazada::before{border-color:#9B3B3B;}
+
+/* ---------- TICKET / FACTURA CARD ---------- */
+.ticket-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px;}
+.ticket{
+  position:relative;
+  background:#fff;
+  border:1px solid var(--linea);
+  border-radius:4px;
+  padding:22px 22px 18px;
+  cursor:pointer;
+  transition:.18s;
+  overflow:hidden;
+}
+.ticket:hover{
+  border-color:var(--verde-yerba);
+  box-shadow:0 6px 20px rgba(27,58,43,0.10);
+  transform:translateY(-2px);
+}
+.ticket::before{ /* perforación lateral */
+  content:'';
+  position:absolute;
+  left:0; top:0; bottom:0;
+  width:14px;
+  background-image:radial-gradient(circle, var(--crema) 2.5px, transparent 2.6px);
+  background-size:14px 14px;
+  background-position:0 4px;
+  border-right:1px dashed var(--linea);
+}
+.ticket-body{padding-left:14px;}
+.ticket-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;}
+.ticket-id{
+  font-family:'JetBrains Mono'; font-size:11px; opacity:.5; letter-spacing:.03em;
+}
+.ticket-producer{font-family:'Fraunces', serif; font-size:18px; font-weight:600; color:var(--verde-monte); margin:2px 0 0;}
+.badge{
+  font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; font-weight:600;
+  padding:3px 9px; border-radius:20px;
+}
+.badge.disponible{background:rgba(124,154,76,0.18); color:#4a6430;}
+.badge.parcial{background:rgba(193,122,61,0.18); color:var(--terracota);}
+.badge.vendida{background:rgba(61,40,23,0.10); color:var(--marron); opacity:.6;}
+
+.ticket-row{display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px dashed var(--linea);}
+.ticket-row span:first-child{opacity:.55;}
+.ticket-row span:last-child{font-family:'JetBrains Mono'; font-weight:500;}
+.ticket-monto{
+  font-family:'JetBrains Mono'; font-size:26px; font-weight:700; color:var(--verde-monte);
+  margin:14px 0 2px;
+}
+.ticket-tasa{
+  display:inline-block; margin-top:8px;
+  background:var(--verde-monte); color:var(--crema);
+  font-family:'JetBrains Mono'; font-size:12.5px; font-weight:600;
+  padding:5px 10px; border-radius:4px;
+}
+.sponsor-line{font-size:11.5px; opacity:.6; margin-top:10px; display:flex; align-items:center; gap:6px;}
+.sponsor-line b{opacity:1; color:var(--marron);}
+
+/* progreso fraccionado */
+.progress-wrap{margin-top:12px;}
+.progress-bar{height:6px; background:var(--crema-2); border-radius:3px; overflow:hidden;}
+.progress-fill{height:100%; background:var(--verde-yerba);}
+.progress-label{font-size:11px; opacity:.55; margin-top:4px; font-family:'JetBrains Mono';}
+
+/* ---------- FILTER BAR ---------- */
+.filterbar{display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap;}
+.chip{
+  padding:7px 16px; border:1px solid var(--linea); border-radius:20px;
+  font-size:13px; cursor:pointer; background:#fff;
+}
+.chip.active{background:var(--verde-monte); color:var(--crema); border-color:var(--verde-monte);}
+.btn-primary{
+  background:var(--verde-monte); color:var(--crema); border:none;
+  padding:12px 22px; border-radius:5px; font-family:'Space Grotesk'; font-weight:600;
+  font-size:14px; cursor:pointer; transition:.15s;
+}
+.btn-primary:hover{background:#15301f;}
+.btn-secondary{
+  background:transparent; color:var(--verde-monte); border:1.5px solid var(--verde-monte);
+  padding:11px 20px; border-radius:5px; font-weight:600; font-size:14px; cursor:pointer;
+}
+.btn-terra{background:var(--terracota); color:#fff; border:none; padding:12px 22px; border-radius:5px; font-weight:600; font-size:14px; cursor:pointer;}
+
+/* ---------- DETALLE ---------- */
+.detalle-wrap{display:grid; grid-template-columns:1.3fr 1fr; gap:36px;}
+.factura-doc{
+  background:#fff; border:1px solid var(--linea); border-radius:4px; padding:32px;
+  position:relative; overflow:hidden;
+}
+.factura-doc::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:18px;
+  background-image:radial-gradient(circle, var(--crema) 3px, transparent 3.1px);
+  background-size:18px 18px; background-position:0 6px;
+  border-right:1px dashed var(--linea);
+}
+.factura-inner{padding-left:18px;}
+.factura-header{display:flex; justify-content:space-between; border-bottom:2px solid var(--verde-monte); padding-bottom:16px; margin-bottom:18px;}
+.factura-header .num{font-family:'JetBrains Mono'; font-size:13px; opacity:.6;}
+.factura-header h2{font-family:'Fraunces'; font-size:24px; margin:4px 0 0; color:var(--verde-monte);}
+.factura-row{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--linea); font-size:14px;}
+.factura-row .lbl{opacity:.55;}
+.factura-row .val{font-weight:600;}
+.factura-total{display:flex; justify-content:space-between; align-items:baseline; padding-top:18px; margin-top:8px;}
+.factura-total .lbl{font-family:'Fraunces'; font-size:16px; color:var(--verde-monte);}
+.factura-total .val{font-family:'JetBrains Mono'; font-size:30px; font-weight:700; color:var(--verde-monte);}
+
+.panel-side{display:flex; flex-direction:column; gap:18px;}
+.box{background:#fff; border:1px solid var(--linea); border-radius:4px; padding:20px;}
+.box h3{font-family:'Fraunces'; font-size:15px; margin:0 0 12px; color:var(--verde-monte); text-transform:uppercase; letter-spacing:.03em;}
+.sponsor-card{display:flex; gap:12px; align-items:flex-start;}
+.sponsor-avatar{
+  width:42px; height:42px; border-radius:50%; background:var(--verde-yerba);
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-family:'Fraunces'; flex-shrink:0;
+}
+.rating{font-family:'JetBrains Mono'; font-size:12px; color:var(--verde-yerba); font-weight:700;}
+
+.tasa-box{background:var(--verde-monte); color:var(--crema);}
+.tasa-box h3{color:var(--crema); opacity:.7;}
+.tasa-num{font-family:'JetBrains Mono'; font-size:34px; font-weight:700;}
+.tasa-detail{font-size:12px; opacity:.65; margin-top:6px; line-height:1.5;}
+
+.modo-toggle{display:flex; background:var(--crema-2); border-radius:6px; padding:3px; margin-bottom:16px;}
+.modo-opt{flex:1; text-align:center; padding:9px; border-radius:5px; font-size:13px; font-weight:600; cursor:pointer;}
+.modo-opt.active{background:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+.input-row{margin-bottom:14px;}
+.input-row label{font-size:12px; opacity:.6; display:block; margin-bottom:5px;}
+.input-row input{
+  width:100%; padding:10px 12px; border:1px solid var(--linea); border-radius:5px;
+  font-family:'JetBrains Mono'; font-size:15px; background:var(--crema);
+}
+.note-box{font-size:12px; background:rgba(193,122,61,0.1); border-left:3px solid var(--terracota); padding:10px 12px; border-radius:3px; line-height:1.5;}
+
+/* ---------- FORM CARGA ---------- */
+.form-card{background:#fff; border:1px solid var(--linea); border-radius:4px; padding:32px; max-width:680px;}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.form-grid.full{grid-template-columns:1fr;}
+.field{margin-bottom:16px;}
+.field label{font-size:12.5px; font-weight:600; display:block; margin-bottom:6px; color:var(--verde-monte);}
+.field input, .field select{
+  width:100%; padding:11px 13px; border:1px solid var(--linea); border-radius:5px;
+  font-family:'Space Grotesk'; font-size:14px; background:var(--crema);
+}
+.field input:focus, .field select:focus{outline:2px solid var(--verde-yerba); outline-offset:1px;}
+.upload-zone{
+  border:2px dashed var(--linea); border-radius:6px; padding:28px; text-align:center;
+  font-size:13px; opacity:.6; cursor:pointer; margin-bottom:18px;
+}
+.upload-zone:hover{border-color:var(--verde-yerba); opacity:.9;}
+
+/* Botón AFIP */
+.btn-afip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:#fff; border:1.5px solid #1a5276; color:#1a5276;
+  padding:10px 18px; border-radius:5px; font-family:'Space Grotesk';
+  font-weight:600; font-size:13.5px; cursor:pointer; transition:.15s;
+}
+.btn-afip:hover{ background:#eaf2ff; }
+.btn-afip.verificando{ opacity:.7; cursor:wait; }
+.afip-ok{ background:rgba(124,154,76,0.12); border-left:3px solid var(--verde-yerba); color:#3a5c20; padding:10px 14px; border-radius:4px; font-size:13px; font-weight:600; }
+.afip-error{ background:rgba(155,59,59,0.10); border-left:3px solid #9B3B3B; color:#9B3B3B; padding:10px 14px; border-radius:4px; font-size:13px; }
+.steps{display:flex; gap:8px; margin-bottom:28px;}
+.step{flex:1; height:4px; background:var(--crema-2); border-radius:2px;}
+.step.done{background:var(--verde-yerba);}
+
+/* ---------- ADMIN TABLE ---------- */
+.admin-table{width:100%; border-collapse:collapse; background:#fff; border-radius:4px; overflow:hidden;}
+.admin-table th{
+  text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
+  opacity:.55; padding:12px 16px; border-bottom:2px solid var(--verde-monte);
+}
+.admin-table td{padding:14px 16px; border-bottom:1px solid var(--linea); font-size:13.5px;}
+.admin-table tr:hover td{background:var(--crema);}
+.row-actions{display:flex; gap:8px;}
+.btn-mini{padding:6px 12px; font-size:12px; border-radius:4px; border:none; cursor:pointer; font-weight:600;}
+.btn-mini.aprobar{background:var(--verde-yerba); color:#fff;}
+.btn-mini.rechazar{background:transparent; color:#9B3B3B; border:1px solid #9B3B3B;}
+.btn-mini.ver{background:transparent; color:var(--marron); border:1px solid var(--linea);}
+
+/* ---------- SEGUIMIENTO / TIMELINE ---------- */
+.timeline{position:relative; padding-left:32px; margin-top:24px;}
+.timeline::before{content:''; position:absolute; left:9px; top:6px; bottom:6px; width:2px; background:var(--linea);}
+.tl-item{position:relative; margin-bottom:26px;}
+.tl-dot{
+  position:absolute; left:-32px; top:0; width:20px; height:20px; border-radius:50%;
+  background:var(--crema-2); border:2px solid var(--linea); display:flex; align-items:center; justify-content:center;
+}
+.tl-item.done .tl-dot{background:var(--verde-yerba); border-color:var(--verde-yerba);}
+.tl-item.current .tl-dot{background:var(--terracota); border-color:var(--terracota);}
+.tl-title{font-weight:600; font-size:14px;}
+.tl-date{font-size:12px; opacity:.5; font-family:'JetBrains Mono';}
+.tl-desc{font-size:13px; opacity:.7; margin-top:3px;}
+
+.stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px;}
+.stat-box{background:#fff; border:1px solid var(--linea); border-radius:4px; padding:18px 20px;}
+.stat-box .lbl{font-size:11.5px; opacity:.55; text-transform:uppercase; letter-spacing:.04em;}
+.stat-box .val{font-family:'JetBrains Mono'; font-size:24px; font-weight:700; color:var(--verde-monte); margin-top:4px;}
+
+.empty-state{text-align:center; padding:60px 20px; opacity:.5;}
+.empty-state .ico{font-size:40px; margin-bottom:12px;}
+
+/* modal */
+.modal-overlay{
+  display:none; position:fixed; inset:0; background:rgba(27,58,43,0.45);
+  align-items:center; justify-content:center; z-index:100;
+}
+.modal-overlay.active{display:flex;}
+.modal{
+  background:var(--crema); border-radius:6px; padding:32px; max-width:420px; width:90%;
+  text-align:center;
+}
+.modal .ico-big{font-size:48px; margin-bottom:12px;}
+.modal h3{font-family:'Fraunces'; color:var(--verde-monte); margin:0 0 8px;}
+.modal p{font-size:13.5px; opacity:.7; margin-bottom:22px; line-height:1.5;}
+
+/* ===== AUTH ===== */
+.auth-overlay{
+  position:fixed; inset:0; z-index:200; background:var(--crema);
+  display:flex; align-items:center; justify-content:center;
+  padding-bottom:52px; /* deja espacio para la barra de demo */
+}
+.auth-overlay.hidden{ display:none; }
+.auth-card{
+  background:#fff; border:1px solid var(--linea); border-radius:8px;
+  padding:44px 48px; max-width:420px; width:90%; text-align:center;
+  box-shadow:0 8px 40px rgba(27,58,43,0.10);
+}
+.auth-brand{
+  font-family:'Fraunces',serif; font-size:36px; font-weight:600;
+  color:var(--verde-monte); margin-bottom:4px;
+  display:flex; align-items:baseline; justify-content:center; gap:6px;
+}
+.auth-brand .dot{ color:var(--verde-yerba); font-size:40px; }
+.auth-tagline{ font-size:11px; text-transform:uppercase; letter-spacing:.1em; opacity:.5; margin-bottom:32px; }
+.auth-card h2{ font-family:'Fraunces'; color:var(--verde-monte); font-size:22px; margin:0 0 10px; }
+.auth-card .sub{ font-size:14px; opacity:.6; line-height:1.6; margin-bottom:28px; }
+.btn-google{
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  width:100%; padding:14px 20px; background:#fff;
+  border:1.5px solid #dadce0; border-radius:6px;
+  font-family:'Space Grotesk'; font-size:15px; font-weight:600; color:#3c4043;
+  cursor:pointer; transition:.15s; box-shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+.btn-google:hover{ background:#f8f9fa; box-shadow:0 3px 8px rgba(0,0,0,0.13); }
+.auth-steps{ text-align:left; margin:20px 0 24px; }
+.auth-step{ display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px dashed var(--linea); }
+.auth-step:last-child{ border-bottom:none; }
+.auth-step-num{
+  width:26px; height:26px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; margin-top:1px;
+}
+.sn-done{ background:var(--verde-yerba); color:#fff; }
+.sn-current{ background:var(--terracota); color:#fff; }
+.sn-pending{ background:var(--crema-2); color:var(--marron); opacity:.55; }
+.auth-step-txt b{ display:block; font-size:13.5px; margin-bottom:2px; }
+.auth-step-txt span{ font-size:12px; opacity:.6; }
+.estado-pill{
+  display:inline-flex; align-items:center; gap:7px;
+  padding:7px 15px; border-radius:20px; font-size:13px; font-weight:600; margin-bottom:22px;
+}
+.ep-revision{ background:rgba(193,122,61,0.14); color:var(--terracota); }
+.ep-rechazado{ background:rgba(155,59,59,0.12); color:#9B3B3B; }
+
+/* Barra de demo (solo mockup) */
+.demo-bar{
+  position:fixed; bottom:0; left:0; right:0; z-index:500;
+  background:#0f2419; color:var(--crema);
+  padding:8px 16px; display:flex; align-items:center; gap:7px;
+  font-size:11.5px; flex-wrap:wrap;
+  border-top:2px solid var(--verde-yerba);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.25);
+}
+.demo-bar .lbl{ opacity:.55; margin-right:4px; }
+.demo-btn{
+  padding:4px 12px; border-radius:4px; border:1px solid rgba(255,255,255,0.25);
+  background:transparent; color:var(--crema); font-size:11.5px; font-weight:600; cursor:pointer;
+}
+.demo-btn:hover{ background:rgba(255,255,255,0.1); }
+.demo-btn.on{ background:var(--verde-yerba); border-color:var(--verde-yerba); color:var(--verde-monte); }
+
+/* Usuario en nav */
+.nav-user{
+  display:flex; align-items:center; gap:9px;
+  margin-top:auto; border-top:1px solid rgba(255,255,255,0.13); padding-top:14px;
+}
+.nav-avatar{
+  width:32px; height:32px; border-radius:50%; background:var(--verde-yerba);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:13px; color:var(--verde-monte); flex-shrink:0;
+}
+.nav-user-info{ flex:1; min-width:0; }
+.nav-user-nombre{ font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nav-user-rol{ font-size:10px; opacity:.5; text-transform:uppercase; letter-spacing:.05em; margin-top:1px; }
+.btn-logout{ background:none; border:none; color:rgba(255,255,255,.35); font-size:17px; cursor:pointer; padding:0 2px; }
+.btn-logout:hover{ color:var(--crema); }
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>🌿 Yerbal</h1>
-    <p>Plataforma de intercambio de facturas</p>
-    <p>Plataforma Inicial en Proceso de Estabilizacion y Despliegue</p>
-    <a href="/auth/google">Entrar con Google</a>
+
+<div class="app">
+  <!-- NAV -->
+  <div class="nav">
+    <div class="brand"><span>Yerbal</span><span class="dot">●</span></div>
+    <div class="tagline">Mercado de facturas</div>
+
+    <div class="navitem active" data-screen="marketplace" onclick="goTo('marketplace')"><span class="ico">▤</span> Marketplace</div>
+    <div class="navitem" data-screen="cargar" onclick="goTo('cargar')"><span class="ico">＋</span> Publicar factura</div>
+    <div class="navitem" data-screen="ofertas" onclick="goTo('ofertas')"><span class="ico">◎</span> Ofertas recibidas <span id="badge-ofertas" style="display:none; background:var(--terracota); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:auto;">2</span></div>
+    <div class="navitem" data-screen="admin" onclick="goTo('admin')"><span class="ico">✓</span> Aprobaciones</div>
+    <div class="navitem" data-screen="rechazadas" onclick="goTo('rechazadas')"><span class="ico">✕</span> Rechazadas</div>
+    <div class="navitem" data-screen="seguimiento" onclick="goTo('seguimiento')"><span class="ico">↻</span> Mis operaciones</div>
+
+    <div class="navrole">
+      <div class="roleswitch">Ver como</div>
+      <div class="roleopt active" data-role="prestamista" onclick="setRole('prestamista')">Prestamista</div>
+      <div class="roleopt" data-role="emisor" onclick="setRole('emisor')">Productor (emisor)</div>
+      <div class="roleopt" data-role="admin" onclick="setRole('admin')">Admin plataforma</div>
+    </div>
+
+    <!-- Usuario logueado -->
+    <div class="nav-user" id="nav-user-pill" style="display:none;">
+      <div class="nav-avatar" id="nav-avatar">U</div>
+      <div class="nav-user-info">
+        <div class="nav-user-nombre" id="nav-user-nombre">Usuario</div>
+        <div class="nav-user-rol" id="nav-user-rol">rol</div>
+      </div>
+      <button class="btn-logout" title="Cerrar sesión" onclick="cerrarSesion()">⏏</button>
+    </div>
   </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ===================== MARKETPLACE ===================== -->
+    <div class="screen active" id="screen-marketplace">
+      <h1>Marketplace de facturas</h1>
+      <div class="subtitle">Facturas de productores yerbateros, respaldadas por su comprador original.</div>
+
+      <div class="filterbar">
+        <div class="chip active" data-filter="todas" onclick="filtrarTickets('todas', this)">Todas</div>
+        <div class="chip" data-filter="disponible" onclick="filtrarTickets('disponible', this)">Disponibles</div>
+        <div class="chip" data-filter="proximas" onclick="filtrarTickets('proximas', this)">Vence &lt; 30 días</div>
+      </div>
+
+      <div class="ticket-grid" id="ticket-grid"></div>
+    </div>
+
+    <!-- ===================== DETALLE ===================== -->
+    <div class="screen" id="screen-detalle">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;">
+        <span style="cursor:pointer; opacity:.5; font-size:13px;" onclick="goTo('marketplace')">← Volver al marketplace</span>
+      </div>
+      <h1>Factura FC-A-0001847</h1>
+      <div class="subtitle">Establecimiento Don Aurelio — yerba mate canchada, partida #2024-119</div>
+
+      <div class="detalle-wrap">
+        <div class="factura-doc">
+          <div class="sello" style="top:28px; right:28px;">Aprobada<br>por Yerbal</div>
+          <div class="factura-inner">
+            <div class="factura-header">
+              <div>
+                <div class="num">N° FC-A-0001847</div>
+                <h2>Factura A</h2>
+              </div>
+            </div>
+            <div class="factura-row"><span class="lbl">Emisor</span><span class="val">Establecimiento Don Aurelio</span></div>
+            <div class="factura-row"><span class="lbl">CUIT emisor</span><span class="val">30-71234567-8</span></div>
+            <div class="factura-row"><span class="lbl">Destinatario / Sponsor</span><span class="val">Molinos Yerbatero S.A.</span></div>
+            <div class="factura-row"><span class="lbl">CUIT sponsor</span><span class="val">30-50987654-1</span></div>
+            <div class="factura-row"><span class="lbl">Concepto</span><span class="val">Yerba mate canchada a granel, 18.000 kg</span></div>
+            <div class="factura-row"><span class="lbl">Fecha de emisión</span><span class="val">29/06/2026</span></div>
+            <div class="factura-row"><span class="lbl">Fecha de vencimiento</span><span class="val">28/08/2026</span></div>
+            <div class="factura-row"><span class="lbl">Plazo</span><span class="val">60 días</span></div>
+            <div class="factura-total">
+              <span class="lbl">Monto total</span>
+              <span class="val">$ 4.250.000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-side">
+          <div class="box sponsor-card">
+            <div class="sponsor-avatar">MY</div>
+            <div>
+              <div style="font-weight:700; font-size:14px;">Molinos Yerbatero S.A.</div>
+              <div style="font-size:12px; opacity:.6; margin:2px 0 6px;">Sponsor — responsable de pago al vencimiento</div>
+              <div class="rating">★★★★☆ Riesgo bajo · 47 facturas avaladas</div>
+            </div>
+          </div>
+
+          <!-- Panel de oferta (solo visible para prestamistas) -->
+          <div class="box" id="panel-oferta-prestamista">
+            <h3>Hacé tu oferta</h3>
+            <div style="font-size:13px; opacity:.65; margin-bottom:14px; line-height:1.5;">
+              Ingresá cuánto querés pagar hoy por esta factura. El monto neto es <b>$ 4.250.000</b>.
+            </div>
+
+            <div class="input-row">
+              <label>Importe que ofrecés pagar hoy (ARS)</label>
+              <input type="number" id="oferta-monto" placeholder="0" max="4250000"
+                style="font-family:'JetBrains Mono'; font-size:18px; width:100%; padding:10px 12px; border:1px solid var(--linea); border-radius:5px; background:var(--crema);"
+                oninput="calcularOferta(4250000)">
+            </div>
+
+            <!-- Resultado en tiempo real -->
+            <div id="oferta-calculo" style="display:none; background:var(--verde-monte); color:var(--crema); border-radius:6px; padding:16px 18px; margin-bottom:14px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                <div>
+                  <div style="font-size:10px; opacity:.6; text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px;">Pagás hoy</div>
+                  <div style="font-family:'JetBrains Mono'; font-size:17px; font-weight:700;" id="oferta-res-pago">—</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; opacity:.6; text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px;">Cobrás al vencimiento</div>
+                  <div style="font-family:'JetBrains Mono'; font-size:17px; font-weight:700; color:#b8e06a;" id="oferta-res-cobro">—</div>
+                </div>
+              </div>
+              <div style="border-top:1px solid rgba(255,255,255,0.15); padding-top:10px; display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:11px; opacity:.6;">Tu financiación implícita</div>
+                <div style="font-family:'JetBrains Mono'; font-size:22px; font-weight:700; color:var(--verde-yerba);" id="oferta-res-pct">—%</div>
+              </div>
+            </div>
+
+            <div id="oferta-error" style="display:none;" class="note-box" style="border-color:#9B3B3B; background:rgba(155,59,59,0.08); color:#9B3B3B; margin-bottom:12px;"></div>
+
+            <div class="note-box" style="margin-bottom:14px; font-size:11.5px;">
+              ⏱ Tu oferta tiene vigencia de <b>24 hs</b>. Si el productor no responde en ese plazo, la oferta expira automáticamente.
+            </div>
+
+            <button class="btn-primary" style="width:100%;" onclick="enviarOferta()">Enviar oferta al productor</button>
+          </div>
+
+          <!-- Panel info (visible para productores: no pueden comprar) -->
+          <div class="box" id="panel-info-productor" style="display:none;">
+            <h3>Ofertas recibidas</h3>
+            <div style="font-size:13px; opacity:.65; line-height:1.5;">
+              Esta factura ya está publicada en el marketplace. Los prestamistas van a enviarte ofertas — las vas a ver en <b>Mis operaciones → Ofertas recibidas</b>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CARGAR FACTURA (emisor) ===================== -->
+    <div class="screen" id="screen-cargar">
+      <h1>Publicar una factura</h1>
+      <div class="subtitle">Completá los datos de tu factura y de quien la respalda. El equipo de Yerbal la revisa antes de publicarla.</div>
+
+      <div class="steps">
+        <div class="step done"></div><div class="step done"></div><div class="step"></div><div class="step"></div>
+      </div>
+
+      <div class="form-card">
+
+        <!-- ── Bloque 1: Datos del comprobante AFIP ── -->
+        <div style="font-family:'Fraunces',serif; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--verde-monte); opacity:.6; margin-bottom:14px;">Datos del comprobante AFIP / ARCA</div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Número de CAE <span style="color:var(--terracota);">*</span></label>
+            <input type="text" id="f-cae" placeholder="14 dígitos" maxlength="14" oninput="actualizarCalculo()">
+          </div>
+          <div class="field">
+            <label>Tipo de comprobante <span style="color:var(--terracota);">*</span></label>
+            <select id="f-tipo">
+              <option value="">— Seleccioná —</option>
+              <option value="1">01 — Factura A</option>
+              <option value="6">06 — Factura B</option>
+              <option value="11">11 — Factura C</option>
+              <option value="201">201 — FCE MiPyMEs A</option>
+              <option value="206">206 — FCE MiPyMEs B</option>
+              <option value="211">211 — FCE MiPyMEs C</option>
+              <option value="51">51 — Factura M</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Punto de venta <span style="color:var(--terracota);">*</span></label>
+            <input type="text" id="f-pv" placeholder="0001" maxlength="5" oninput="actualizarCalculo()">
+          </div>
+          <div class="field">
+            <label>Número de comprobante <span style="color:var(--terracota);">*</span></label>
+            <input type="text" id="f-nro" placeholder="00000001" maxlength="8" oninput="actualizarCalculo()">
+          </div>
+        </div>
+
+        <!-- Botón AFIP -->
+        <div style="margin-bottom:22px;">
+          <button type="button" class="btn-afip" id="btn-afip" onclick="verificarAFIP()">
+            <span id="afip-ico">🔍</span> Verificar validez en ARCA / AFIP
+          </button>
+          <div id="afip-resultado" style="display:none; margin-top:10px;"></div>
+          <div style="font-size:11.5px; opacity:.5; margin-top:6px; line-height:1.4;">
+            Abre la constatación oficial de ARCA. Necesitás tener el CUIT emisor y la fecha de emisión a mano.
+          </div>
+        </div>
+
+        <!-- ── Bloque 2: Datos del emisor ── -->
+        <div style="font-family:'Fraunces',serif; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--verde-monte); opacity:.6; margin-bottom:14px; border-top:1px dashed var(--linea); padding-top:18px;">Datos del emisor</div>
+
+        <div class="form-grid">
+          <div class="field"><label>CUIT emisor (vos) <span style="color:var(--terracota);">*</span></label><input type="text" id="f-cuit-emisor" placeholder="30-XXXXXXXX-X"></div>
+          <div class="field"><label>Razón social</label><input type="text" placeholder="Tu establecimiento"></div>
+        </div>
+
+        <!-- Datos bancarios para recibir el pago -->
+        <div style="background:rgba(124,154,76,0.08); border:1px solid rgba(124,154,76,0.25); border-radius:6px; padding:16px 18px; margin-bottom:16px;">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--verde-monte); margin-bottom:12px;">💳 Datos bancarios para recibir el pago</div>
+          <div class="form-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label>Alias bancario (CVU/CBU) <span style="color:var(--terracota);">*</span></label>
+              <input type="text" id="f-alias" placeholder="tu.alias.mp o banco" style="font-family:'JetBrains Mono';" oninput="this.value=this.value.toLowerCase().replace(/\s/g,'')">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Banco / Billetera</label>
+              <select id="f-banco">
+                <option value="">— Seleccioná —</option>
+                <option>Banco Nación</option>
+                <option>Banco Provincia</option>
+                <option>Banco Galicia</option>
+                <option>Banco Santander</option>
+                <option>Banco BBVA</option>
+                <option>Banco Macro</option>
+                <option>Banco HSBC</option>
+                <option>Mercado Pago (CVU)</option>
+                <option>Uala (CVU)</option>
+                <option>Naranja X (CVU)</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+          <div style="font-size:11.5px; color:var(--marron); opacity:.6; margin-top:10px; line-height:1.5;">
+            Este alias va a ser visible para el prestamista al momento de comprar tu factura. El pago se acredita directamente en tu cuenta — Yerbal no intermedia los fondos.
+          </div>
+        </div>
+
+        <!-- ── Bloque 3: Sponsor ── -->
+        <div class="form-grid">
+          <div class="field"><label>Destinatario original / Sponsor <span style="color:var(--terracota);">*</span></label>
+            <select><option value="">— Seleccioná —</option><option>Molinos Yerbatero S.A.</option><option>Cooperativa Liebig</option><option>Establecimiento Las Marías</option><option>Otro...</option></select>
+          </div>
+          <div class="field"><label>CUIT del sponsor</label><input type="text" placeholder="30-XXXXXXXX-X"></div>
+        </div>
+
+        <!-- ── Bloque 4: Mercadería ── -->
+        <div class="field"><label>Concepto / detalle de la mercadería</label><input type="text" placeholder="Ej: yerba mate canchada, 18.000 kg"></div>
+
+        <div class="form-grid">
+          <div class="field"><label>Fecha de vencimiento de la factura <span style="color:var(--terracota);">*</span></label><input type="text" placeholder="dd/mm/aaaa"></div>
+        </div>
+
+        <!-- ── Bloque 5: Monto neto ── -->
+        <div style="font-family:'Fraunces',serif; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--verde-monte); opacity:.6; margin-bottom:14px; border-top:1px dashed var(--linea); padding-top:18px;">Monto de la factura</div>
+
+        <div class="field">
+          <label>Monto Neto de la Factura (ARS) <span style="color:var(--terracota);">*</span></label>
+          <input type="number" id="f-monto-neto" placeholder="0" min="0" style="font-family:'JetBrains Mono'; font-size:18px;">
+        </div>
+
+        <!-- PDF -->
+        <div class="field">
+          <label>Adjuntar factura (PDF)</label>
+          <div class="upload-zone">📄 Arrastrá el PDF de la factura o hacé clic para subirlo</div>
+        </div>
+
+        <div class="note-box" style="margin-bottom:18px;">
+          Solo cargás el monto neto. Los prestamistas van a ofrecerte cuánto quieren pagar hoy por tu factura — vos elegís la oferta que más te conviene.
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-enviado')">Enviar para revisión</button>
+      </div>
+    </div>
+
+    <!-- ===================== ADMIN ===================== -->
+    <div class="screen" id="screen-admin">
+      <h1>Aprobaciones pendientes</h1>
+      <div class="subtitle">Revisión manual de facturas y sponsors antes de publicarse en el marketplace.</div>
+
+      <table class="admin-table">
+        <tr>
+          <th>Factura</th><th>Emisor</th><th>Sponsor</th><th>Monto</th><th>Vencimiento</th><th>Estado</th><th></th>
+        </tr>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- ===================== RECHAZADAS ===================== -->
+    <div class="screen" id="screen-rechazadas">
+      <h1>Facturas rechazadas</h1>
+      <div class="subtitle">Historial de facturas que no pasaron la revisión, con el motivo indicado por el equipo de Yerbal.</div>
+
+      <table class="admin-table">
+        <tr>
+          <th>Factura</th><th>Emisor</th><th>Sponsor</th><th>Monto</th><th>Motivo de rechazo</th><th></th>
+        </tr>
+        <tbody id="rechazadas-tbody"></tbody>
+      </table>
+      <div id="rechazadas-empty" class="empty-state" style="display:none;">
+        <div class="ico">🧉</div><div>Todavía no hay facturas rechazadas.</div>
+      </div>
+    </div>
+
+    <!-- ===================== SEGUIMIENTO ===================== -->
+    <div class="screen" id="screen-seguimiento">
+      <h1>Mis operaciones</h1>
+      <div class="subtitle">Estado de las facturas que comprasarte o publicaste.</div>
+
+      <div class="stat-row">
+        <div class="stat-box"><div class="lbl">Invertido</div><div class="val">$6.07M</div></div>
+        <div class="stat-box"><div class="lbl">A cobrar</div><div class="val">$6.40M</div></div>
+        <div class="stat-box"><div class="lbl">Rendimiento prom.</div><div class="val">4,1%</div></div>
+        <div class="stat-box"><div class="lbl">Operaciones activas</div><div class="val">3</div></div>
+      </div>
+
+      <div class="box">
+        <h3>FC-A-0001851 — Yerbatera San Ignacio</h3>
+        <div class="timeline">
+          <div class="tl-item done">
+            <div class="tl-dot">✓</div>
+            <div class="tl-title">Factura publicada y aprobada</div>
+            <div class="tl-date">12/06/2026</div>
+            <div class="tl-desc">Revisada por Yerbal, sponsor Cooperativa Liebig validado.</div>
+          </div>
+          <div class="tl-item done">
+            <div class="tl-dot">✓</div>
+            <div class="tl-title">Compra parcial confirmada</div>
+            <div class="tl-date">15/06/2026</div>
+            <div class="tl-desc">Transferiste $500.000 al emisor y subiste el comprobante.</div>
+          </div>
+          <div class="tl-item current">
+            <div class="tl-dot">●</div>
+            <div class="tl-title">Esperando vencimiento</div>
+            <div class="tl-date">vence 18/09/2026</div>
+            <div class="tl-desc">El sponsor abonará el total a la fecha pactada.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Cobro y liquidación</div>
+            <div class="tl-date">pendiente</div>
+            <div class="tl-desc">Yerbal distribuye el cobro entre los prestamistas según su porción.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== OFERTAS RECIBIDAS (productor) ===================== -->
+    <div class="screen" id="screen-ofertas">
+      <h1>Ofertas recibidas</h1>
+      <div class="subtitle">Prestamistas interesados en financiar tus facturas. Tenés 24 hs para aceptar o rechazar cada oferta.</div>
+
+      <!-- Oferta pendiente 1 -->
+      <div class="box oferta-card" style="margin-bottom:16px; border-left:4px solid var(--terracota);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <div style="font-size:11px; font-family:'JetBrains Mono'; opacity:.5; margin-bottom:4px;">FC-A-0001847 — Establecimiento Don Aurelio</div>
+            <div style="font-family:'Fraunces'; font-size:18px; color:var(--verde-monte);">Oferta de Luis Martínez</div>
+            <div style="font-size:12px; opacity:.55; margin-top:3px;">Recibida hace 3 hs · <span style="color:var(--terracota); font-weight:600;">Vence en 21 hs</span></div>
+          </div>
+          <span class="badge parcial">Pendiente tu aprobación</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px;">
+          <div style="background:var(--crema-2); border-radius:5px; padding:12px 14px;">
+            <div style="font-size:10.5px; opacity:.55; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px;">Monto Neto Factura</div>
+            <div style="font-family:'JetBrains Mono'; font-size:16px; font-weight:700; color:var(--verde-monte);">$ 4.250.000</div>
+          </div>
+          <div style="background:var(--crema-2); border-radius:5px; padding:12px 14px;">
+            <div style="font-size:10.5px; opacity:.55; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px;">Te pagan hoy</div>
+            <div style="font-family:'JetBrains Mono'; font-size:16px; font-weight:700; color:var(--verde-monte);">$ 4.000.000</div>
+          </div>
+          <div style="background:var(--verde-monte); border-radius:5px; padding:12px 14px;">
+            <div style="font-size:10.5px; opacity:.6; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; color:var(--crema);">Financiación implícita</div>
+            <div style="font-family:'JetBrains Mono'; font-size:20px; font-weight:700; color:var(--verde-yerba);">6,25%</div>
+          </div>
+        </div>
+        <div class="note-box" style="margin-bottom:14px; font-size:12px;">Si aceptás, el prestamista tiene 48 hs para hacer la transferencia de <b>$ 4.000.000</b> a tu alias y subir el comprobante.</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-mini rechazar" style="flex:1; padding:11px; font-size:13px;" onclick="rechazarOferta(this)">✕ Rechazar</button>
+          <button class="btn-mini aprobar" style="flex:1; padding:11px; font-size:13px;" onclick="aceptarOferta(this)">✓ Aceptar</button>
+        </div>
+      </div>
+
+      <!-- Oferta pendiente 2 - más conveniente -->
+      <div class="box oferta-card" style="margin-bottom:16px; border-left:4px solid var(--terracota);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <div style="font-size:11px; font-family:'JetBrains Mono'; opacity:.5; margin-bottom:4px;">FC-A-0001847 — Establecimiento Don Aurelio</div>
+            <div style="font-family:'Fraunces'; font-size:18px; color:var(--verde-monte);">Oferta de Inversiones Del Sur S.R.L.</div>
+            <div style="font-size:12px; opacity:.55; margin-top:3px;">Recibida hace 1 hs · <span style="color:var(--terracota); font-weight:600;">Vence en 23 hs</span></div>
+          </div>
+          <span class="badge parcial">Pendiente tu aprobación</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px;">
+          <div style="background:var(--crema-2); border-radius:5px; padding:12px 14px;">
+            <div style="font-size:10.5px; opacity:.55; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px;">Monto Neto Factura</div>
+            <div style="font-family:'JetBrains Mono'; font-size:16px; font-weight:700; color:var(--verde-monte);">$ 4.250.000</div>
+          </div>
+          <div style="background:var(--crema-2); border-radius:5px; padding:12px 14px;">
+            <div style="font-size:10.5px; opacity:.55; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px;">Te pagan hoy</div>
+            <div style="font-family:'JetBrains Mono'; font-size:16px; font-weight:700; color:var(--verde-monte);">$ 4.150.000</div>
+          </div>
+          <div style="background:var(--verde-monte); border-radius:5px; padding:12px 14px;">
+            <div style="font-size:10.5px; opacity:.6; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; color:var(--crema);">Financiación implícita</div>
+            <div style="font-family:'JetBrains Mono'; font-size:20px; font-weight:700; color:var(--verde-yerba);">2,41%</div>
+          </div>
+        </div>
+        <div class="note-box" style="margin-bottom:14px; font-size:12px; background:rgba(124,154,76,0.1); border-color:var(--verde-yerba);">
+          💡 Esta oferta es más conveniente — te pagan <b>$ 150.000 más</b> que la anterior (menor costo de financiación para vos).
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-mini rechazar" style="flex:1; padding:11px; font-size:13px;" onclick="rechazarOferta(this)">✕ Rechazar</button>
+          <button class="btn-mini aprobar" style="flex:1; padding:11px; font-size:13px;" onclick="aceptarOferta(this)">✓ Aceptar</button>
+        </div>
+      </div>
+
+      <!-- Histórico aceptada -->
+      <div class="box" style="opacity:.6; border-left:4px solid var(--verde-yerba);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+          <div>
+            <div style="font-size:11px; font-family:'JetBrains Mono'; opacity:.5; margin-bottom:4px;">FC-A-0001863 — Agropecuaria Río Paraná</div>
+            <div style="font-family:'Fraunces'; font-size:18px; color:var(--verde-monte);">Oferta de Carlos Benítez</div>
+            <div style="font-size:12px; opacity:.55; margin-top:3px;">Aceptada el 14/07/2026 · Pago recibido ✓</div>
+          </div>
+          <span class="badge disponible">Aceptada · en curso</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+          <div style="background:var(--crema-2); border-radius:5px; padding:10px 14px;"><div style="font-size:10.5px; opacity:.55; margin-bottom:3px;">Monto neto</div><div style="font-family:'JetBrains Mono'; font-weight:700;">$ 2.100.000</div></div>
+          <div style="background:var(--crema-2); border-radius:5px; padding:10px 14px;"><div style="font-size:10.5px; opacity:.55; margin-bottom:3px;">Recibiste</div><div style="font-family:'JetBrains Mono'; font-weight:700;">$ 2.050.000</div></div>
+          <div style="background:var(--crema-2); border-radius:5px; padding:10px 14px;"><div style="font-size:10.5px; opacity:.55; margin-bottom:3px;">Financiación</div><div style="font-family:'JetBrains Mono'; font-weight:700; color:var(--marron);">2,44%</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-oferta-enviada">
+  <div class="modal">
+    <div class="ico-big">📨</div>
+    <h3>Oferta enviada</h3>
+    <p>Tu oferta fue enviada al productor. Tiene <b>24 hs</b> para aceptarla o rechazarla. Si no responde, la oferta expira automáticamente y la factura vuelve al marketplace.</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-oferta-enviada'); goTo('seguimiento')">Ver mis operaciones</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-oferta-aceptada">
+  <div class="modal">
+    <div class="ico-big">✅</div>
+    <h3>Oferta aceptada</h3>
+    <p>El prestamista fue notificado y tiene <b>48 hs</b> para hacer la transferencia y subir el comprobante. Una vez confirmado el pago, la operación queda activa.</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-oferta-aceptada')">Entendido</button>
+  </div>
+</div>
+
+<!-- Modal desde el lado del prestamista: su oferta fue aceptada, puede proceder al pago -->
+<div class="modal-overlay" id="modal-oferta-ganada">
+  <div class="modal">
+    <div class="ico-big">🎉</div>
+    <h3>¡Tu oferta fue aceptada!</h3>
+    <p>El productor aceptó tu oferta. Tenés <b>48 hs</b> para hacer la transferencia al emisor y subir el comprobante para activar la operación.</p>
+    <button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="closeModal('modal-oferta-ganada'); abrirCheckout('FC-A-0001847', window._montoOfertaAceptada || 4000000)">Proceder al pago →</button>
+    <button class="btn-secondary" style="width:100%;" onclick="closeModal('modal-oferta-ganada'); goTo('seguimiento')">Ver mis operaciones</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-oferta-rechazada">
+  <div class="modal">
+    <div class="ico-big">✕</div>
+    <h3>Oferta rechazada</h3>
+    <p>La oferta fue rechazada. La factura sigue disponible en el marketplace para que otros prestamistas puedan ofertar.</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-oferta-rechazada')">Entendido</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-comprobante">
+  <div class="modal" style="max-width:500px; text-align:left;">
+
+    <!-- Paso 1: Instrucciones de transferencia -->
+    <div id="checkout-paso1">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+        <div style="width:28px;height:28px;background:var(--verde-monte);color:var(--crema);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">1</div>
+        <h3 style="margin:0; font-family:'Fraunces'; color:var(--verde-monte);">Realizá la transferencia</h3>
+      </div>
+
+      <div style="background:var(--crema-2); border-radius:6px; padding:16px 18px; margin-bottom:16px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:.06em; opacity:.55; margin-bottom:10px;">Destino del pago</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:13px; opacity:.6;">Emisor</span>
+          <span style="font-weight:600; font-size:14px;" id="co-emisor">—</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:13px; opacity:.6;">Banco / Billetera</span>
+          <span style="font-weight:600;" id="co-banco">—</span>
+        </div>
+        <div style="border-top:1px dashed var(--linea); padding-top:12px; margin-top:4px;">
+          <div style="font-size:11px; opacity:.55; margin-bottom:6px;">Alias para transferir</div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="font-family:'JetBrains Mono'; font-size:20px; font-weight:700; color:var(--verde-monte); letter-spacing:.02em;" id="co-alias">—</div>
+            <button onclick="copiarAlias()" style="background:var(--verde-yerba);color:#fff;border:none;border-radius:4px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer;" id="btn-copiar">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--verde-monte); color:var(--crema); border-radius:6px; padding:14px 18px; margin-bottom:16px;">
+        <div style="font-size:11px; opacity:.6; margin-bottom:4px; text-transform:uppercase; letter-spacing:.05em;">Monto exacto a transferir</div>
+        <div style="font-family:'JetBrains Mono'; font-size:28px; font-weight:700;" id="co-monto">—</div>
+        <div style="font-size:11.5px; opacity:.6; margin-top:4px;">Este es el monto neto que recibe el emisor hoy. El cobro a vencimiento incluye el interés pactado.</div>
+      </div>
+
+      <div class="note-box" style="margin-bottom:18px;">
+        ⚠ Transferí exactamente ese monto al alias indicado. Una vez hecha la transferencia, avanzá al paso 2 para subir el comprobante y activar la operación.
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button class="btn-secondary" style="flex:1;" onclick="closeModal('modal-comprobante')">Cancelar</button>
+        <button class="btn-primary" style="flex:1;" onclick="irPaso2()">Ya transferí → Subir comprobante</button>
+      </div>
+    </div>
+
+    <!-- Paso 2: Subir comprobante -->
+    <div id="checkout-paso2" style="display:none;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+        <div style="width:28px;height:28px;background:var(--verde-monte);color:var(--crema);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">2</div>
+        <h3 style="margin:0; font-family:'Fraunces'; color:var(--verde-monte);">Subí el comprobante</h3>
+      </div>
+
+      <div style="font-size:13.5px; opacity:.7; margin-bottom:16px; line-height:1.5;">
+        Adjuntá la captura o PDF del comprobante de transferencia. Yerbal lo va a validar y activará la operación en las próximas horas hábiles.
+      </div>
+
+      <div class="upload-zone" style="margin-bottom:16px;" id="upload-zone-comp" onclick="simularUpload()">
+        <span id="upload-label">📎 Arrastrá el comprobante o hacé clic para subirlo</span>
+      </div>
+
+      <div class="input-row">
+        <label style="font-size:12px; opacity:.6; display:block; margin-bottom:5px;">Referencia / número de operación bancaria (opcional)</label>
+        <input type="text" placeholder="Ej: 0012345678" style="width:100%; padding:10px 12px; border:1px solid var(--linea); border-radius:5px; font-family:'JetBrains Mono'; font-size:14px; background:var(--crema);">
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn-secondary" style="flex:1;" onclick="volverPaso1()">← Volver</button>
+        <button class="btn-terra" style="flex:1;" id="btn-confirmar-comp" onclick="confirmarCompra()">Confirmar operación</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-enviado">
+  <div class="modal">
+    <div class="ico-big">🧉</div>
+    <h3>Factura enviada a revisión</h3>
+    <p>El equipo de Yerbal va a validar los datos del sponsor y la factura. Te avisamos cuando esté publicada.</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-enviado'); goTo('admin')">Entendido</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-revision">
+  <div class="modal" style="max-width:480px; text-align:left;">
+    <h3 style="margin-bottom:18px;">Revisar factura <span id="rev-id" style="font-family:'JetBrains Mono'; font-size:14px; opacity:.6;"></span></h3>
+
+    <div class="factura-row"><span class="lbl">Emisor</span><span class="val" id="rev-emisor"></span></div>
+    <div class="factura-row"><span class="lbl">Sponsor</span><span class="val" id="rev-sponsor"></span></div>
+    <div class="factura-row"><span class="lbl">Monto</span><span class="val" id="rev-monto"></span></div>
+    <div class="factura-row"><span class="lbl">Vencimiento</span><span class="val" id="rev-vencimiento"></span></div>
+    <div class="factura-row" style="border-bottom:none;"><span class="lbl">Concepto</span><span class="val" id="rev-concepto"></span></div>
+
+    <div id="rev-motivo-wrap" style="display:none; margin-top:16px;">
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:6px; color:var(--verde-monte);">Motivo del rechazo (obligatorio)</label>
+      <textarea id="rev-motivo-input" placeholder="Ej: el CUIT del sponsor no coincide con el registrado, falta documentación..." style="width:100%; min-height:80px; padding:11px 13px; border:1px solid var(--linea); border-radius:5px; font-family:'Space Grotesk'; font-size:13.5px; background:var(--crema); resize:vertical;"></textarea>
+      <div id="rev-motivo-error" style="display:none; color:#9B3B3B; font-size:12px; margin-top:6px;">Tenés que indicar un motivo para rechazar la factura.</div>
+    </div>
+
+    <div id="rev-botones" style="display:flex; gap:10px; margin-top:24px;">
+      <button class="btn-mini rechazar" id="btn-rechazar" style="flex:1; padding:11px;" onclick="iniciarRechazo()">Rechazar</button>
+      <button class="btn-mini aprobar" style="flex:1; padding:11px;" onclick="confirmarAprobacion()">Aprobar</button>
+    </div>
+    <button class="btn-secondary" style="width:100%; margin-top:10px; padding:9px;" onclick="closeModal('modal-revision')">Cerrar sin decidir</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm-compra">
+  <div class="modal">
+    <div class="ico-big">🧉</div>
+    <h3>¡Operación registrada!</h3>
+    <p>Recibimos tu comprobante. Yerbal va a validar la transferencia en las próximas horas hábiles y activará la operación. Podés seguir el estado en <b>Mis operaciones</b>.</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-confirm-compra'); goTo('seguimiento')">Ver mis operaciones</button>
+  </div>
+</div>
+  <div class="modal">
+    <div class="ico-big">✕</div>
+    <h3>Factura rechazada</h3>
+    <p id="confirm-rechazo-texto">La factura fue movida al listado de rechazadas con el motivo indicado.</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-confirm-rechazo'); goTo('rechazadas')">Ver rechazadas</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm-aprobacion">
+  <div class="modal">
+    <div class="ico-big">✓</div>
+    <h3>Factura aprobada</h3>
+    <p>Ya está publicada y disponible en el marketplace para los prestamistas.</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-confirm-aprobacion'); goTo('marketplace')">Ver en el marketplace</button>
+  </div>
+</div>
+
+<script>
+// ---------- DATOS ----------
+// estadoAdmin: 'aprobada' | 'pendiente' | 'rechazada'
+// estado (solo para aprobadas): 'disponible' | 'parcial' | 'vendida'
+let facturas = [
+  {
+    id:'FC-A-0001847', emisor:'Establecimiento Don Aurelio', cuitEmisor:'30-71234567-8',
+    sponsor:'Molinos Yerbatero S.A.', cuitSponsor:'30-50987654-1',
+    concepto:'Yerba mate canchada a granel, 18.000 kg',
+    monto:4250000, tasa:'3,8%', plazo:'60 días', vencimiento:'28/08/2026', venceDias:59,
+    modalidad:'Compra completa', estadoAdmin:'aprobada', estado:'disponible', progreso:null, motivoRechazo:null,
+    alias:'donaureliomate.mp', banco:'Mercado Pago (CVU)'
+  },
+  {
+    id:'FC-A-0001851', emisor:'Yerbatera San Ignacio', cuitEmisor:'30-70112233-4',
+    sponsor:'Cooperativa Liebig', cuitSponsor:'30-50223344-5',
+    concepto:'Yerba mate canchada, 40.000 kg',
+    monto:9800000, tasa:'4,1%', plazo:'90 días', vencimiento:'27/09/2026', venceDias:90,
+    modalidad:'Compra completa', estadoAdmin:'aprobada', estado:'disponible', progreso:null, motivoRechazo:null,
+    alias:'yerbatera.sanignacio', banco:'Banco Nación'
+  },
+  {
+    id:'FC-A-0001863', emisor:'Agropecuaria Río Paraná', cuitEmisor:'30-70998877-2',
+    sponsor:'Establecimiento Las Marías', cuitSponsor:'30-50556677-9',
+    concepto:'Yerba mate canchada, 9.000 kg',
+    monto:2100000, tasa:'3,5%', plazo:'45 días', vencimiento:'14/08/2026', venceDias:15,
+    modalidad:'Compra completa', estadoAdmin:'aprobada', estado:'disponible', progreso:null, motivoRechazo:null,
+    alias:'rioparana.agro', banco:'Banco Galicia'
+  },
+  {
+    id:'FC-A-0001792', emisor:'Cooperativa Andresito', cuitEmisor:'30-70334455-6',
+    sponsor:'Molinos Yerbatero S.A.', cuitSponsor:'30-50987654-1',
+    concepto:'Yerba mate canchada, 27.000 kg',
+    monto:6400000, tasa:'3,9%', plazo:'60 días', vencimiento:'02/08/2026', venceDias:33,
+    modalidad:'Compra completa', estadoAdmin:'aprobada', estado:'vendida', progreso:null, motivoRechazo:null,
+    alias:'cooperativa.andresito', banco:'Uala (CVU)'
+  },
+  {
+    id:'FC-A-0001900', emisor:'Yerbatera Tres Cruces', cuitEmisor:'30-71445566-3',
+    sponsor:'Establecimiento Las Marías', cuitSponsor:'30-50556677-9',
+    concepto:'Yerba mate canchada, 14.500 kg',
+    monto:3300000, tasa:'3,7%', plazo:'80 días', vencimiento:'20/09/2026', venceDias:82,
+    modalidad:'Compra completa', estadoAdmin:'pendiente', estado:null, progreso:null, motivoRechazo:null,
+    alias:'trescruces.yerba', banco:'Banco Provincia'
+  },
+  {
+    id:'FC-A-0001901', emisor:'Agropecuaria El Pino', cuitEmisor:'30-71778899-0',
+    sponsor:'Cooperativa Liebig', cuitSponsor:'30-50223344-5',
+    concepto:'Yerba mate canchada, 5.200 kg',
+    monto:1150000, tasa:'3,4%', plazo:'45 días', vencimiento:'15/08/2026', venceDias:46,
+    modalidad:'Compra completa', estadoAdmin:'pendiente', estado:null, progreso:null, motivoRechazo:null,
+    alias:'elpino.agropecuaria', banco:'Mercado Pago (CVU)'
+  }
+];
+
+let facturaEnRevision = null;
+let filtroActivo = 'todas';
+
+function money(n){ return '$ ' + n.toLocaleString('es-AR'); }
+
+// Calcula días reales entre hoy y una fecha "dd/mm/yyyy"
+function diasRestantes(fechaStr){
+  const [d, m, a] = fechaStr.split('/').map(Number);
+  const vence = new Date(a, m - 1, d);
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+  const diff = Math.round((vence - hoy) / (1000 * 60 * 60 * 24));
+  return diff;
+}
+
+// ---------- RENDER MARKETPLACE ----------
+function renderMarketplace(){
+  const grid = document.getElementById('ticket-grid');
+  const aprobadas = facturas.filter(f => f.estadoAdmin === 'aprobada');
+  grid.innerHTML = '';
+
+  aprobadas.forEach(f=>{
+    const dias = diasRestantes(f.vencimiento);
+    // Actualizar venceDias dinámicamente
+    f.venceDias = dias;
+
+    const badgeClass = f.estado === 'disponible' ? 'disponible' : f.estado === 'vendida' ? 'vendida' : 'disponible';
+    const badgeLabel = f.estado === 'disponible' ? 'Disponible' : '100% vendida';
+    const apagada = f.estado === 'vendida';
+
+    const diasLabel = dias > 0 ? `${dias} días` : (dias === 0 ? 'Vence hoy' : 'Vencida');
+    const diasColor = dias <= 7 ? 'color:var(--terracota);' : '';
+
+    const cuerpoExtra = f.estado === 'vendida'
+      ? `<div class="ticket-row"><span>Vencimiento</span><span>${f.vencimiento}</span></div>
+         <div class="ticket-row"><span>Estado</span><span>En curso de cobro</span></div>`
+      : `<div class="ticket-row"><span>Vencimiento</span><span>${f.vencimiento}</span></div>`;
+
+    const div = document.createElement('div');
+    div.className = 'ticket';
+    div.dataset.estado = f.estado;
+    div.dataset.venceDias = dias;
+    if(apagada){ div.style.opacity = '.55'; div.style.cursor = 'default'; }
+    else { div.onclick = () => goTo('detalle'); }
+
+    // Botón comprar: solo visible para prestamistas (rol actual)
+    const rol = window._rolActivo || 'prestamista';
+    const mostrarComprar = !apagada && rol === 'prestamista';
+
+    div.innerHTML = `
+      <div class="ticket-body">
+        <div class="ticket-top">
+          <div>
+            <div class="ticket-id">${f.id}</div>
+            <div class="ticket-producer">${f.emisor}</div>
+          </div>
+          <span class="badge ${badgeClass}">${badgeLabel}</span>
+        </div>
+        <div class="sponsor-line">Avalada por <b>${f.sponsor}</b></div>
+        <div class="ticket-monto">${money(f.monto)}</div>
+        <div class="ticket-tasa">Tasa ${f.tasa} / <span style="${diasColor}font-weight:600;">${diasLabel}</span></div>
+        ${cuerpoExtra}
+      </div>`;
+    grid.appendChild(div);
+  });
+
+  aplicarFiltro();
+}
+
+function filtrarTickets(filtro, chipEl){
+  filtroActivo = filtro;
+  document.querySelectorAll('.filterbar .chip').forEach(c=>c.classList.remove('active'));
+  chipEl.classList.add('active');
+  aplicarFiltro();
+}
+
+function aplicarFiltro(){
+  const tickets = document.querySelectorAll('#ticket-grid .ticket');
+  let visibles = 0;
+
+  tickets.forEach(t=>{
+    const estado = t.dataset.estado;
+    const dias = parseInt(t.dataset.venceDias, 10);
+    let mostrar = false;
+
+    if(filtroActivo === 'todas') mostrar = true;
+    else if(filtroActivo === 'disponible') mostrar = (estado === 'disponible');
+    else if(filtroActivo === 'proximas') mostrar = (dias < 30);
+
+    t.style.display = mostrar ? '' : 'none';
+    if(mostrar) visibles++;
+  });
+
+  let vacio = document.getElementById('ticket-empty');
+  if(visibles === 0){
+    if(!vacio){
+      vacio = document.createElement('div');
+      vacio.id = 'ticket-empty';
+      vacio.className = 'empty-state';
+      vacio.style.gridColumn = '1 / -1';
+      vacio.innerHTML = '<div class="ico">🧉</div><div>No hay facturas que coincidan con este filtro.</div>';
+      document.getElementById('ticket-grid').appendChild(vacio);
+    }
+  } else if(vacio){
+    vacio.remove();
+  }
+}
+
+// ---------- RENDER ADMIN ----------
+function renderAdmin(){
+  const tbody = document.getElementById('admin-tbody');
+  const pendientes = facturas.filter(f => f.estadoAdmin === 'pendiente');
+  tbody.innerHTML = '';
+
+  if(pendientes.length === 0){
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; opacity:.5; padding:34px;">No hay facturas pendientes de revisión. 🧉</td></tr>`;
+    return;
+  }
+
+  pendientes.forEach(f=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono">${f.id}</td>
+      <td>${f.emisor}</td>
+      <td>${f.sponsor}</td>
+      <td>${money(f.monto)}</td>
+      <td>${f.vencimiento}</td>
+      <td><span class="badge parcial">En revisión</span></td>
+      <td class="row-actions">
+        <button class="btn-mini ver" onclick="abrirRevision('${f.id}')">Revisar</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ---------- RENDER RECHAZADAS ----------
+function renderRechazadas(){
+  const tbody = document.getElementById('rechazadas-tbody');
+  const rechazadas = facturas.filter(f => f.estadoAdmin === 'rechazada');
+  tbody.innerHTML = '';
+
+  document.getElementById('rechazadas-empty').style.display = rechazadas.length === 0 ? 'block' : 'none';
+  document.querySelector('#screen-rechazadas table').style.display = rechazadas.length === 0 ? 'none' : 'table';
+
+  rechazadas.forEach(f=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono">${f.id}</td>
+      <td>${f.emisor}</td>
+      <td>${f.sponsor}</td>
+      <td>${money(f.monto)}</td>
+      <td style="max-width:260px;">${f.motivoRechazo}</td>
+      <td class="row-actions"><button class="btn-mini ver" onclick="abrirRevision('${f.id}')">Ver detalle</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ---------- MODAL DE REVISIÓN ----------
+function abrirRevision(id){
+  facturaEnRevision = facturas.find(f => f.id === id);
+  if(!facturaEnRevision) return;
+  const f = facturaEnRevision;
+
+  document.getElementById('rev-id').textContent = f.id;
+  document.getElementById('rev-emisor').textContent = f.emisor + ' (' + f.cuitEmisor + ')';
+  document.getElementById('rev-sponsor').textContent = f.sponsor + ' (' + f.cuitSponsor + ')';
+  document.getElementById('rev-monto').textContent = money(f.monto);
+  document.getElementById('rev-vencimiento').textContent = f.vencimiento + ' · ' + f.plazo;
+  document.getElementById('rev-concepto').textContent = f.concepto;
+
+  const motivoWrap = document.getElementById('rev-motivo-wrap');
+  const motivoInput = document.getElementById('rev-motivo-input');
+  const motivoError = document.getElementById('rev-motivo-error');
+  const botones = document.getElementById('rev-botones');
+
+  if(f.estadoAdmin === 'rechazada'){
+    // modo solo lectura: ya rechazada, mostramos motivo y ocultamos acciones
+    motivoWrap.style.display = 'block';
+    motivoInput.value = f.motivoRechazo;
+    motivoInput.disabled = true;
+    motivoError.style.display = 'none';
+    if(botones) botones.style.display = 'none';
+  } else {
+    motivoWrap.style.display = 'none';
+    motivoInput.value = '';
+    motivoInput.disabled = false;
+    motivoError.style.display = 'none';
+    if(botones) botones.style.display = 'flex';
+    document.getElementById('btn-rechazar').textContent = 'Rechazar';
+  }
+
+  openModal('modal-revision');
+}
+
+function iniciarRechazo(){
+  const motivoWrap = document.getElementById('rev-motivo-wrap');
+  const motivoInput = document.getElementById('rev-motivo-input');
+  const motivoError = document.getElementById('rev-motivo-error');
+
+  if(motivoWrap.style.display === 'none'){
+    // primer click: mostrar el campo de motivo
+    motivoWrap.style.display = 'block';
+    motivoInput.focus();
+    document.getElementById('btn-rechazar').textContent = 'Confirmar rechazo';
+    return;
+  }
+
+  // segundo click: ya está el campo visible, validar y confirmar
+  const motivo = motivoInput.value.trim();
+  if(!motivo){
+    motivoError.style.display = 'block';
+    motivoInput.focus();
+    return;
+  }
+
+  facturaEnRevision.estadoAdmin = 'rechazada';
+  facturaEnRevision.motivoRechazo = motivo;
+
+  closeModal('modal-revision');
+  document.getElementById('confirm-rechazo-texto').textContent =
+    'La factura ' + facturaEnRevision.id + ' fue movida al listado de rechazadas.';
+  openModal('modal-confirm-rechazo');
+
+  renderAdmin();
+  renderRechazadas();
+}
+
+function confirmarAprobacion(){
+  facturaEnRevision.estadoAdmin = 'aprobada';
+  facturaEnRevision.estado = 'disponible';
+
+  closeModal('modal-revision');
+  openModal('modal-confirm-aprobacion');
+
+  renderAdmin();
+  renderMarketplace();
+}
+
+// ---------- NAVEGACIÓN ----------
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $id('screen-'+screen)?.classList.add('active');
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+  document.querySelector('.navitem[data-screen="'+screen+'"]')?.classList.add('active');
+
+  if(screen === 'marketplace') renderMarketplace();
+  if(screen === 'admin') renderAdmin();
+  if(screen === 'rechazadas') renderRechazadas();
+
+  window.scrollTo(0,0);
+}
+
+function setRole(role){
+  document.querySelectorAll('.roleopt').forEach(r=>r.classList.remove('active'));
+  document.querySelector('.roleopt[data-role="'+role+'"]').classList.add('active');
+
+  const acceso = {
+    prestamista: ['marketplace', 'seguimiento'],
+    emisor:      ['marketplace', 'cargar', 'ofertas', 'seguimiento'],
+    admin:       ['marketplace', 'cargar', 'ofertas', 'admin', 'rechazadas', 'seguimiento'],
+  };
+
+  const permitidas = acceso[role] || [];
+
+  document.querySelectorAll('.navitem[data-screen]').forEach(n => {
+    n.style.display = permitidas.includes(n.dataset.screen) ? 'flex' : 'none';
+  });
+
+  // Panel de detalle: oferta (prestamista) vs info (emisor/admin)
+  const panelOferta = document.getElementById('panel-oferta-prestamista');
+  const panelInfo   = document.getElementById('panel-info-productor');
+  if(panelOferta) panelOferta.style.display = role === 'prestamista' ? 'block' : 'none';
+  if(panelInfo)   panelInfo.style.display   = role !== 'prestamista' ? 'block' : 'none';
+
+  // Badge de ofertas pendientes: solo visible para emisor/admin
+  const badge = document.getElementById('badge-ofertas');
+  if(badge) badge.style.display = (role === 'emisor' || role === 'admin') ? 'inline' : 'none';
+
+  window._rolActivo = role;
+
+  if(role === 'emisor') goTo('cargar');
+  else if(role === 'admin') goTo('admin');
+  else goTo('marketplace');
+}
+
+function openModal(id){ $id(id)?.classList.add('active'); }
+function closeModal(id){ $id(id)?.classList.remove('active'); }
+
+// ---------- OFERTAS (prestamista → productor) ----------
+
+function calcularOferta(montoNeto){
+  const ofrecido = parseFloat(document.getElementById('oferta-monto')?.value || '0');
+  const calculo  = document.getElementById('oferta-calculo');
+  const error    = document.getElementById('oferta-error');
+
+  if(!ofrecido || ofrecido <= 0){
+    calculo.style.display = 'none';
+    error.style.display = 'none';
+    return;
+  }
+
+  if(ofrecido > montoNeto){
+    calculo.style.display = 'none';
+    error.style.display = 'block';
+    error.textContent = `⚠ El monto ofrecido no puede superar el monto neto de la factura (${money(montoNeto)}).`;
+    return;
+  }
+
+  error.style.display = 'none';
+
+  const ganancia = montoNeto - ofrecido;
+  const pct = ((ganancia / ofrecido) * 100).toFixed(2).replace('.', ',');
+
+  document.getElementById('oferta-res-pago').textContent  = money(ofrecido);
+  document.getElementById('oferta-res-cobro').textContent = money(montoNeto);
+  document.getElementById('oferta-res-pct').textContent   = pct + '%';
+
+  calculo.style.display = 'block';
+}
+
+function enviarOferta(){
+  const ofrecido = parseFloat(document.getElementById('oferta-monto')?.value || '0');
+  if(!ofrecido || ofrecido <= 0){
+    const error = document.getElementById('oferta-error');
+    error.style.display = 'block';
+    error.textContent = '⚠ Ingresá el monto que querés ofrecer antes de continuar.';
+    return;
+  }
+  openModal('modal-oferta-enviada');
+}
+
+function aceptarOferta(btn){
+  const card = btn.closest('.oferta-card');
+  if(!card) return;
+
+  // Extraer el monto "Te pagan hoy" de la card
+  const celdas = card.querySelectorAll('[style*="JetBrains Mono"]');
+  let montoOferta = 0;
+  celdas.forEach(el => {
+    const txt = el.textContent.replace(/[^0-9]/g,'');
+    const n = parseInt(txt);
+    // La segunda celda (índice 1) es "Te pagan hoy"
+    if(n > 0 && n < 5000000 && !montoOferta) montoOferta = n; // toma el menor (el ofrecido)
+  });
+  // Buscar más preciso: el segundo stat-box
+  const statboxes = card.querySelectorAll('[style*="background:var(--crema-2)"]');
+  if(statboxes[1]){
+    const txt = statboxes[1].querySelector('[style*="JetBrains Mono"]')?.textContent || '';
+    const n = parseInt(txt.replace(/[^0-9]/g,''));
+    if(n > 0) montoOferta = n;
+  }
+
+  // Marcar visualmente la card como aceptada
+  card.style.borderLeftColor = 'var(--verde-yerba)';
+  card.style.opacity = '.65';
+  const badgePend = card.querySelector('.badge.parcial');
+  if(badgePend) badgePend.outerHTML = '<span class="badge disponible">Aceptada — esperando pago</span>';
+  const botonesRow = card.querySelector('[style*="display:flex; gap:10px"]');
+  if(botonesRow) botonesRow.innerHTML = `<div style="font-size:12.5px; color:var(--verde-monte); font-weight:600;">✓ Aceptada. El prestamista tiene 48 hs para transferir y subir el comprobante.</div>`;
+  const nota = card.querySelector('.note-box');
+  if(nota) nota.remove();
+
+  // Decrementar badge
+  const badge = document.getElementById('badge-ofertas');
+  if(badge){
+    const actual = parseInt(badge.textContent) || 0;
+    const nuevo = actual - 1;
+    badge.textContent = nuevo;
+    if(nuevo <= 0) badge.style.display = 'none';
+  }
+
+  // Guardar monto para el checkout (el prestamista lo usará cuando le llegue la notificación)
+  window._montoOfertaAceptada = montoOferta;
+  openModal('modal-oferta-aceptada');
+}
+
+function rechazarOferta(btn){
+  const card = btn.closest('.oferta-card');
+  if(card){
+    card.style.borderLeftColor = '#9B3B3B';
+    card.style.opacity = '.5';
+    const badgePend = card.querySelector('.badge.parcial');
+    if(badgePend) badgePend.outerHTML = '<span class="badge" style="background:rgba(155,59,59,0.15);color:#9B3B3B;">Rechazada — factura liberada</span>';
+    const botonesRow = card.querySelector('[style*="display:flex; gap:10px"]');
+    if(botonesRow) botonesRow.remove();
+    const nota = card.querySelector('.note-box');
+    if(nota) nota.style.cssText = 'background:rgba(155,59,59,0.08); border-color:#9B3B3B; font-size:12px; margin-bottom:0;';
+    if(nota) nota.textContent = 'Oferta rechazada. La factura volvió al marketplace disponible para otros prestamistas.';
+  }
+
+  // Decrementar badge
+  const badge = document.getElementById('badge-ofertas');
+  if(badge){
+    const actual = parseInt(badge.textContent) || 0;
+    const nuevo = actual - 1;
+    badge.textContent = nuevo;
+    if(nuevo <= 0) badge.style.display = 'none';
+  }
+
+  openModal('modal-oferta-rechazada');
+}
+
+// ---------- CHECKOUT DE TRANSFERENCIA ----------
+let _facturaActiva = null;
+
+function abrirCheckout(facturaId, montoOferta){
+  const f = facturas.find(x => x.id === facturaId) || facturas[0];
+  _facturaActiva = f;
+
+  // Monto a pagar hoy = el que ofreció el prestamista en su oferta (aceptada por el productor)
+  const montoAPagar = montoOferta || window._montoOfertaAceptada || f.monto;
+  const ganancia    = f.monto - montoAPagar;
+  const pct         = montoAPagar > 0 ? ((ganancia / montoAPagar) * 100).toFixed(2).replace('.', ',') : '—';
+
+  document.getElementById('co-emisor').textContent = f.emisor;
+  document.getElementById('co-banco').textContent  = f.banco || 'Banco / Billetera';
+  document.getElementById('co-alias').textContent  = f.alias || 'sin.alias';
+  document.getElementById('co-monto').textContent  = money(montoAPagar);
+
+  // Subdetalle debajo del monto
+  let subdet = document.getElementById('co-monto-detalle');
+  if(!subdet){
+    subdet = document.createElement('div');
+    subdet.id = 'co-monto-detalle';
+    subdet.style.cssText = 'font-size:11.5px; opacity:.65; margin-top:4px;';
+    document.getElementById('co-monto').after(subdet);
+  }
+  subdet.textContent = `Cobrás al vencimiento: ${money(f.monto)} · Tu financiación: ${pct}%`;
+
+  document.getElementById('checkout-paso1').style.display = 'block';
+  document.getElementById('checkout-paso2').style.display = 'none';
+  document.getElementById('upload-label').textContent = '📎 Arrastrá el comprobante o hacé clic para subirlo';
+  document.getElementById('upload-zone-comp').style.background = '';
+
+  openModal('modal-comprobante');
+}
+
+function copiarAlias(){
+  const alias = document.getElementById('co-alias').textContent;
+  navigator.clipboard?.writeText(alias).catch(()=>{});
+  const btn = document.getElementById('btn-copiar');
+  btn.textContent = '✓ Copiado';
+  btn.style.background = 'var(--verde-monte)';
+  setTimeout(()=>{ btn.textContent = 'Copiar'; btn.style.background = 'var(--verde-yerba)'; }, 2000);
+}
+
+function irPaso2(){
+  document.getElementById('checkout-paso1').style.display = 'none';
+  document.getElementById('checkout-paso2').style.display = 'block';
+}
+
+function volverPaso1(){
+  document.getElementById('checkout-paso1').style.display = 'block';
+  document.getElementById('checkout-paso2').style.display = 'none';
+}
+
+function simularUpload(){
+  document.getElementById('upload-label').textContent = '✅ comprobante_transferencia.pdf — listo para subir';
+  document.getElementById('upload-zone-comp').style.background = 'rgba(124,154,76,0.08)';
+}
+
+function confirmarCompra(){
+  closeModal('modal-comprobante');
+  openModal('modal-confirm-compra');
+}
+
+// ---------- FORMULARIO CARGA: CÁLCULO EN TIEMPO REAL ----------
+function actualizarCalculo(){
+  const neto = parseFloat(document.getElementById('f-monto-neto')?.value || '0');
+  const tasa = parseFloat(document.getElementById('f-tasa')?.value || '0');
+
+  const wrap = document.getElementById('calculo-wrap');
+  if(!wrap) return;
+
+  if(!neto || !tasa || neto <= 0 || tasa <= 0){
+    wrap.style.display = 'none';
+    return;
+  }
+
+  const interes = neto * tasa / 100;
+  const total = neto + interes;
+
+  const fmt = (n) => '$ ' + Math.round(n).toLocaleString('es-AR');
+
+  document.getElementById('res-neto').textContent = fmt(neto);
+  document.getElementById('res-interes').textContent = fmt(interes);
+  document.getElementById('res-total').textContent = fmt(total);
+  document.getElementById('res-tasa-lbl').textContent = tasa.toFixed(2).replace('.',',');
+
+  wrap.style.display = 'block';
+}
+
+// ---------- VERIFICACIÓN AFIP / ARCA ----------
+function verificarAFIP(){
+  const cae  = document.getElementById('f-cae')?.value?.trim() || '';
+  const tipo = document.getElementById('f-tipo')?.value || '';
+  const pv   = document.getElementById('f-pv')?.value?.trim() || '';
+  const nro  = document.getElementById('f-nro')?.value?.trim() || '';
+  const cuit = document.getElementById('f-cuit-emisor')?.value?.replace(/-/g,'').trim() || '';
+
+  const resultado = document.getElementById('afip-resultado');
+  resultado.style.display = 'block';
+
+  // Validaciones previas
+  if(!cae || cae.length !== 14 || !/^\d{14}$/.test(cae)){
+    resultado.innerHTML = '<div class="afip-error">⚠ El CAE debe tener exactamente 14 dígitos numéricos.</div>';
+    return;
+  }
+  if(!tipo){
+    resultado.innerHTML = '<div class="afip-error">⚠ Seleccioná el tipo de comprobante antes de verificar.</div>';
+    return;
+  }
+  if(!pv || !nro){
+    resultado.innerHTML = '<div class="afip-error">⚠ Completá el punto de venta y el número de comprobante.</div>';
+    return;
+  }
+
+  // ARCA / AFIP no permite consulta automática por CORS + CAPTCHA.
+  // Abrimos la página oficial con parámetros en URL para que el usuario complete
+  // los campos restantes (fecha de emisión y CAPTCHA) manualmente.
+  const pvPad  = pv.padStart(5, '0');
+  const nroPad = nro.padStart(8, '0');
+
+  // URL de la página de constatación con CAE de ARCA
+  const url = `https://servicioscf.afip.gob.ar/publico/comprobantes/cae.aspx`;
+
+  resultado.innerHTML = `
+    <div class="afip-ok">
+      ✓ Datos validados localmente. Abrí la constatación oficial de ARCA para confirmar con AFIP:<br><br>
+      <div style="font-family:'JetBrains Mono'; font-size:12px; margin-bottom:10px; opacity:.8;">
+        CAE: ${cae} · Tipo: ${tipo} · PV: ${pvPad} · Nro: ${nroPad}${cuit ? ' · CUIT: ' + cuit : ''}
+      </div>
+      <a href="${url}" target="_blank" rel="noopener"
+         style="display:inline-block; background:#1a5276; color:#fff; padding:8px 16px; border-radius:4px; font-size:13px; font-weight:600; text-decoration:none;">
+        🔗 Abrir ARCA (constatación CAE)
+      </a>
+      <div style="font-size:11.5px; margin-top:8px; opacity:.7;">
+        En la página de ARCA completá el CUIT emisor, la fecha de emisión y el CAPTCHA para confirmar la validez.
+      </div>
+    </div>`;
+}
+
+// ===== AUTH (simulación mockup) =====
+// ===== AUTH REAL =====
+let _usuario = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...opts });
+  if (!r.ok) throw await r.json().catch(() => ({ error: r.statusText }));
+  return r.json();
+}
+
+function setAuthState(estado){
+  ['auth-login','auth-revision','auth-denegado'].forEach(id => $id(id)?.classList.add('hidden'));
+  if(estado === 'login'){
+    $id('auth-login')?.classList.remove('hidden');
+    if($id('nav-user-pill')) $id('nav-user-pill').style.display = 'none';
+  } else if(estado === 'revision'){
+    $id('auth-revision')?.classList.remove('hidden');
+    if(_usuario){
+      if($id('rev-nombre-usuario')) $id('rev-nombre-usuario').textContent = _usuario.nombre;
+      if($id('rev-email-usuario'))  $id('rev-email-usuario').textContent  = _usuario.email;
+      if($id('rev-avatar'))         $id('rev-avatar').textContent         = (_usuario.nombre||'U')[0].toUpperCase();
+    }
+    if($id('nav-user-pill')) $id('nav-user-pill').style.display = 'none';
+  } else if(estado === 'denegado'){
+    $id('auth-denegado')?.classList.remove('hidden');
+    if($id('nav-user-pill')) $id('nav-user-pill').style.display = 'none';
+  }
+}
+
+async function iniciarApp() {
+  let me;
+  try { me = await api('/api/me'); } catch(e) { me = { autenticado: false }; }
+  if (!me.autenticado) { setAuthState('login'); return; }
+  _usuario = me;
+  if (me.estadoCuenta === 'PENDIENTE_APROBACION') { setAuthState('revision'); return; }
+  if (['RECHAZADA','SUSPENDIDA'].includes(me.estadoCuenta)) { setAuthState('denegado'); return; }
+  const rol = me.rol.toLowerCase();
+  setRole(rol === 'emisor' ? 'emisor' : rol === 'admin' ? 'admin' : 'prestamista');
+  ['auth-login','auth-revision','auth-denegado'].forEach(id => $id(id)?.classList.add('hidden'));
+  mostrarUsuarioNav();
+  renderMarketplaceReal();
+  if (rol === 'admin') { renderAdminReal(); renderRechazadasReal(); }
+}
+
+function mostrarUsuarioNav() {
+  if (!_usuario) return;
+  const labels = { PRESTAMISTA:'Prestamista', EMISOR:'Productor', ADMIN:'Admin plataforma' };
+  const inicial = (_usuario.nombre || 'U')[0].toUpperCase();
+  if($id('nav-avatar'))      $id('nav-avatar').textContent      = inicial;
+  if($id('nav-user-nombre')) $id('nav-user-nombre').textContent = _usuario.nombre;
+  if($id('nav-user-rol'))    $id('nav-user-rol').textContent    = labels[_usuario.rol] || _usuario.rol;
+  if($id('nav-user-pill'))   $id('nav-user-pill').style.display = 'flex';
+}
+
+function simularLogin() { window.location.href = '/auth/google'; }
+function cerrarSesion() {
+  fetch('/logout', { method:'POST', credentials:'include' })
+    .finally(() => { _usuario = null; setAuthState('login'); });
+}
+
+async function renderMarketplaceReal() {
+  const grid = $id('ticket-grid');
+  if (!grid) return;
+  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;opacity:.5;padding:40px;">Cargando facturas...</div>';
+  try {
+    const facturas = await api('/api/facturas');
+    if (!facturas.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="ico">🧉</div><div>No hay facturas disponibles por ahora.</div></div>';
+      return;
+    }
+    grid.innerHTML = '';
+    const hoy = new Date(); hoy.setHours(0,0,0,0);
+    facturas.forEach(f => {
+      const vence    = new Date(f.fechaVencimiento);
+      const dias     = Math.round((vence - hoy) / 86400000);
+      const diasLabel = dias > 0 ? (dias + " días") : dias === 0 ? 'Vence hoy' : 'Vencida';
+      const diasColor = dias <= 7 ? 'color:var(--terracota);font-weight:600;' : '';
+      const div = document.createElement('div');
+      div.className = 'ticket';
+      div.dataset.estado    = 'disponible';
+      div.dataset.venceDias = dias;
+      div.onclick = () => abrirDetalle(f.id);
+      div.innerHTML = `<div class="ticket-body">
+        <div class="ticket-top">
+          <div><div class="ticket-id">${f.numero}</div><div class="ticket-producer">${f.emisor?.nombre || 'Emisor'}</div></div>
+          <span class="badge disponible">Disponible</span>
+        </div>
+        <div class="sponsor-line">Avalada por <b>${f.sponsor?.razonSocial || ''}</b></div>
+        <div class="ticket-monto">${money(Number(f.montoNeto))}</div>
+        <div class="ticket-tasa">Riesgo: ${f.sponsor?.nivelRiesgo || ''}</div>
+        <div class="ticket-row"><span>Vencimiento</span><span>${vence.toLocaleDateString('es-AR')}</span></div>
+        <div class="ticket-row"><span>Días restantes</span><span style="${diasColor}">${diasLabel}</span></div>
+      </div>`;
+      grid.appendChild(div);
+    });
+    aplicarFiltro();
+  } catch(e) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="ico">⚠</div><div>Error al cargar.</div></div>';
+  }
+}
+
+async function abrirDetalle(facturaId) {
+  goTo('detalle');
+  try {
+    const f = await api('/api/facturas/' + facturaId);
+    window._facturaDetalleActual = f;
+    const vence = new Date(f.fechaVencimiento);
+    const hoy   = new Date(); hoy.setHours(0,0,0,0);
+    const dias  = Math.round((vence - hoy) / 86400000);
+    const rol   = _usuario?.rol?.toUpperCase();
+    const docEl = $id('detalle-doc');
+    if (docEl) docEl.innerHTML = `<div class="sello" style="top:28px;right:28px;">Aprobada<br>por Yerbal</div>
+      <div class="factura-inner">
+        <div class="factura-header"><div><div class="num">N° ${f.numero}</div>
+          <h2 style="font-family:Fraunces,serif;font-size:24px;margin:4px 0 0;color:var(--verde-monte);">Factura</h2></div></div>
+        <div class="factura-row"><span class="lbl">Emisor</span><span class="val">${f.emisor?.nombre}</span></div>
+        <div class="factura-row"><span class="lbl">Sponsor</span><span class="val">${f.sponsor?.razonSocial}</span></div>
+        <div class="factura-row"><span class="lbl">Concepto</span><span class="val">${f.concepto}</span></div>
+        <div class="factura-row"><span class="lbl">Vencimiento</span><span class="val">${vence.toLocaleDateString('es-AR')} · ${dias} días</span></div>
+        <div class="factura-total">
+          <span class="lbl" style="font-family:Fraunces,serif;font-size:16px;color:var(--verde-monte);">Monto Neto</span>
+          <span style="font-family:JetBrains Mono,monospace;font-size:30px;font-weight:700;color:var(--verde-monte);">${money(Number(f.montoNeto))}</span>
+        </div>
+      </div>`;
+    const panelOfertas = $id('detalle-panel-ofertas');
+    if (panelOfertas) {
+      const ofertasHTML = (f.ofertas || []).map(o =>
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--linea);font-size:13px;gap:6px;flex-wrap:wrap;">' +
+        '<span>' + o.prestamista?.nombre + '</span>' +
+        '<span style="font-family:JetBrains Mono,monospace;font-weight:700;">' + money(Number(o.montoOfrecido)) + '</span>' +
+        '<span class="badge ' + (o.estado === 'PENDIENTE' ? 'parcial' : 'disponible') + '" style="font-size:10px;">' + o.estado + '</span>' +
+        (rol === 'EMISOR' && o.estado === 'PENDIENTE' ?
+          '<button class="btn-mini aprobar" onclick="accionOferta(\'' + o.id + '\',\'aceptar\')">Aceptar</button>' +
+          '<button class="btn-mini rechazar" onclick="accionOferta(\'' + o.id + '\',\'rechazar\')">Rechazar</button>' : '') +
+        '</div>'
+      ).join('') || '<div style="opacity:.5;font-size:13px;padding:8px 0;">Todavía no hay ofertas.</div>';
+
+      panelOfertas.innerHTML = '<div class="box"><h3>Ofertas (' + (f.ofertas||[]).length + ')</h3>' + ofertasHTML + '</div>' +
+        (rol === 'PRESTAMISTA' ?
+          '<div class="box"><h3>Hacé tu oferta</h3>' +
+          '<div class="input-row"><label>Monto que ofrecés pagar hoy (máx. ' + money(Number(f.montoNeto)) + ')</label>' +
+          '<input type="number" id="input-oferta-monto" placeholder="0" max="' + f.montoNeto + '" oninput="calcularOfertaReal(' + f.montoNeto + ')"></div>' +
+          '<div id="res-oferta" style="display:none;background:var(--verde-monte);color:var(--crema);border-radius:6px;padding:14px 18px;margin-bottom:12px;">' +
+          '<div style="font-size:11px;opacity:.6;margin-bottom:4px;">Tu rendimiento implícito</div>' +
+          '<div style="font-family:JetBrains Mono,monospace;font-size:22px;font-weight:700;" id="res-oferta-pct">—</div>' +
+          '<div style="font-size:12px;opacity:.65;margin-top:4px;">Cobrás al vencimiento: <b>' + money(Number(f.montoNeto)) + '</b></div></div>' +
+          '<div id="oferta-error" style="display:none;" class="afip-error"></div>' +
+          '<button class="btn-primary" style="width:100%;margin-top:4px;" onclick="enviarOfertaReal(\'' + f.id + '\')">Enviar oferta</button></div>' : '');
+    }
+  } catch(e) { console.error(e); }
+}
+
+function calcularOfertaReal(montoNeto) {
+  const ofrecido = parseFloat($id('input-oferta-monto')?.value || '0');
+  const res = $id('res-oferta');
+  if (!ofrecido || ofrecido <= 0) { if(res) res.style.display='none'; return; }
+  const pct = (((montoNeto - ofrecido) / ofrecido) * 100).toFixed(2).replace('.', ',');
+  if($id('res-oferta-pct')) $id('res-oferta-pct').textContent = pct + '% de rendimiento';
+  if(res) res.style.display = 'block';
+}
+
+async function enviarOfertaReal(facturaId) {
+  const monto = parseFloat($id('input-oferta-monto')?.value || '0');
+  const errEl = $id('oferta-error');
+  if (!monto || monto <= 0) {
+    if(errEl){ errEl.textContent='Ingresá un monto válido.'; errEl.style.display='block'; } return;
+  }
+  try {
+    await api('/api/facturas/' + facturaId + '/ofertas', { method:'POST', body: JSON.stringify({ montoOfrecido: monto }) });
+    openModal('modal-oferta-enviada');
+    abrirDetalle(facturaId);
+  } catch(e) { if(errEl){ errEl.textContent = e.error || 'Error.'; errEl.style.display='block'; } }
+}
+
+async function accionOferta(ofertaId, accion) {
+  try {
+    await api('/api/ofertas/' + ofertaId + '/' + accion, { method:'POST' });
+    const f = window._facturaDetalleActual;
+    if(f) abrirDetalle(f.id);
+    openModal(accion === 'aceptar' ? 'modal-oferta-aceptada' : 'modal-oferta-rechazada');
+  } catch(e) { alert(e.error || 'Error'); }
+}
+
+async function renderAdminReal() {
+  const tbody = $id('admin-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;opacity:.5;padding:20px;">Cargando...</td></tr>';
+  try {
+    const pendientes = await api('/api/admin/facturas/pendientes');
+    tbody.innerHTML = '';
+    if (!pendientes.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;opacity:.5;padding:34px;">No hay facturas pendientes.</td></tr>';
+      return;
+    }
+    pendientes.forEach(f => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td style="font-family:JetBrains Mono,monospace;font-size:12px;">' + f.numero + '</td>' +
+        '<td>' + f.emisor?.nombre + '</td><td>' + f.sponsor?.razonSocial + '</td>' +
+        '<td style="font-family:JetBrains Mono,monospace;">' + money(Number(f.montoNeto)) + '</td>' +
+        '<td>' + new Date(f.fechaVencimiento).toLocaleDateString('es-AR') + '</td>' +
+        '<td><span class="badge parcial">En revisión</span></td>' +
+        '<td class="row-actions"><button class="btn-mini ver" onclick="abrirRevisionReal(\'' + f.id + '\',\'' + f.numero + '\',\'' + f.emisor?.nombre + '\',\'' + f.sponsor?.razonSocial + '\',\'' + money(Number(f.montoNeto)) + '\',\'' + new Date(f.fechaVencimiento).toLocaleDateString('es-AR') + '\')">Revisar</button></td>';
+      tbody.appendChild(tr);
+    });
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="7">Error.</td></tr>'; }
+}
+
+async function renderRechazadasReal() {
+  const empty = $id('rechazadas-empty');
+  const tabla = document.querySelector('#screen-rechazadas table');
+  if(empty) empty.style.display = 'block';
+  if(tabla) tabla.style.display = 'none';
+}
+
+function abrirRevisionReal(id, numero, emisor, sponsor, monto, venc) {
+  window._facturaRevisionId = id;
+  if($id('rev-id'))          $id('rev-id').textContent          = numero;
+  if($id('rev-emisor'))      $id('rev-emisor').textContent      = emisor;
+  if($id('rev-sponsor'))     $id('rev-sponsor').textContent     = sponsor;
+  if($id('rev-monto'))       $id('rev-monto').textContent       = monto;
+  if($id('rev-vencimiento')) $id('rev-vencimiento').textContent = venc;
+  const motivoWrap = $id('rev-motivo-wrap');
+  if(motivoWrap) motivoWrap.style.display = 'none';
+  if($id('rev-botones'))     $id('rev-botones').style.display   = 'flex';
+  if($id('rev-motivo-input')) $id('rev-motivo-input').value     = '';
+  if($id('rev-motivo-error')) $id('rev-motivo-error').style.display = 'none';
+  if($id('btn-rechazar'))    $id('btn-rechazar').textContent    = 'Rechazar';
+  openModal('modal-revision');
+}
+
+window.confirmarAprobacion = async function() {
+  if (!window._facturaRevisionId) return;
+  try {
+    await api('/api/admin/facturas/' + window._facturaRevisionId + '/aprobar', { method:'POST' });
+    closeModal('modal-revision');
+    openModal('modal-confirm-aprobacion');
+    renderAdminReal(); renderMarketplaceReal();
+  } catch(e) { alert(e.error || 'Error al aprobar'); }
+};
+
+window.iniciarRechazo = function() {
+  const motivoWrap  = $id('rev-motivo-wrap');
+  const motivoInput = $id('rev-motivo-input');
+  const btnRechazar = $id('btn-rechazar');
+  if (!motivoWrap || motivoWrap.style.display !== 'block') {
+    if(motivoWrap)  motivoWrap.style.display = 'block';
+    if(motivoInput) motivoInput.focus();
+    if(btnRechazar) btnRechazar.textContent  = 'Confirmar rechazo';
+    return;
+  }
+  const motivo = motivoInput?.value?.trim();
+  if (!motivo) { if($id('rev-motivo-error')) $id('rev-motivo-error').style.display='block'; return; }
+  api('/api/admin/facturas/' + window._facturaRevisionId + '/rechazar', {
+    method:'POST', body: JSON.stringify({ motivo })
+  }).then(() => {
+    closeModal('modal-revision');
+    if($id('confirm-rechazo-texto')) $id('confirm-rechazo-texto').textContent = 'La factura fue rechazada.';
+    openModal('modal-confirm-rechazo');
+    renderAdminReal();
+  }).catch(e => alert(e.error || 'Error'));
+};
+
+// ---------- INIT REAL ----------
+window._rolActivo = 'prestamista';
+(function(){
+  const acceso = {
+    prestamista: ['marketplace', 'seguimiento'],
+    emisor:      ['marketplace', 'cargar', 'ofertas', 'seguimiento'],
+    admin:       ['marketplace', 'cargar', 'ofertas', 'admin', 'rechazadas', 'seguimiento'],
+  };
+  document.querySelectorAll('.navitem[data-screen]').forEach(n => {
+    n.style.display = acceso['prestamista'].includes(n.dataset.screen) ? 'flex' : 'none';
+  });
+  const panelOferta = $id('panel-oferta-prestamista');
+  const panelInfo   = $id('panel-info-productor');
+  if(panelOferta) panelOferta.style.display = 'block';
+  if(panelInfo)   panelInfo.style.display   = 'none';
+})();
+renderMarketplace();
+renderAdmin();
+renderRechazadas();
+iniciarApp();
+</script>
+
+<!-- ===== PANTALLA: LOGIN ===== -->
+<div class="auth-overlay" id="auth-login">
+  <div class="auth-card">
+    <div class="auth-brand"><span>Yerbal</span><span class="dot">●</span></div>
+    <div class="auth-tagline">Mercado de facturas</div>
+    <h2>Ingresá a la plataforma</h2>
+    <p class="sub">Usamos tu cuenta de Google para identificarte de forma segura. No necesitás crear una contraseña.</p>
+    <button class="btn-google" onclick="simularLogin()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.2l6.8-6.8C35.8 2.2 30.2 0 24 0 14.7 0 6.7 5.4 2.9 13.3l7.9 6.1C12.7 13 17.9 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17z"/><path fill="#FBBC05" d="M10.8 28.6A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.1.7-4.6l-7.9-6.1A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l8.2-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.7 2.2-7.7 2.2-6.1 0-11.3-3.5-13.2-8.6l-8.2 6.1C6.7 42.6 14.7 48 24 48z"/></svg>
+      Continuar con Google
+    </button>
+    <div style="font-size:11.5px; opacity:.4; margin-top:20px; line-height:1.5;">Al ingresar, tu cuenta quedará pendiente de revisión por el equipo de Yerbal.</div>
+  </div>
+</div>
+
+<!-- ===== PANTALLA: EN REVISIÓN ===== -->
+<div class="auth-overlay hidden" id="auth-revision">
+  <div class="auth-card">
+    <div class="auth-brand"><span>Yerbal</span><span class="dot">●</span></div>
+    <div class="auth-tagline">Mercado de facturas</div>
+    <div style="margin:8px 0 4px;">
+      <div class="nav-avatar" style="width:52px;height:52px;font-size:18px;margin:0 auto 14px;" id="rev-avatar">C</div>
+      <div style="font-weight:600;font-size:15px;" id="rev-nombre-usuario">Nombre</div>
+      <div style="font-size:12.5px;opacity:.55;margin-bottom:16px;" id="rev-email-usuario">email@gmail.com</div>
+    </div>
+    <div class="estado-pill ep-revision">⏳ Cuenta en revisión</div>
+    <div class="auth-steps">
+      <div class="auth-step"><div class="auth-step-num sn-done">✓</div><div class="auth-step-txt"><b>Ingreso con Google</b><span>Identidad verificada correctamente</span></div></div>
+      <div class="auth-step"><div class="auth-step-num sn-current">2</div><div class="auth-step-txt"><b>Revisión por el equipo Yerbal</b><span>Te avisamos por email cuando esté listo, normalmente dentro de las 24 hs hábiles.</span></div></div>
+      <div class="auth-step"><div class="auth-step-num sn-pending">3</div><div class="auth-step-txt"><b>Acceso habilitado</b><span>Podrás operar con el rol que te asigne el administrador.</span></div></div>
+    </div>
+    <button class="btn-google" style="justify-content:center;gap:8px;" onclick="cerrarSesion()"><span style="font-size:16px;">←</span> Cerrar sesión</button>
+  </div>
+</div>
+
+<!-- ===== PANTALLA: ACCESO DENEGADO ===== -->
+<div class="auth-overlay hidden" id="auth-denegado">
+  <div class="auth-card">
+    <div class="auth-brand"><span>Yerbal</span><span class="dot">●</span></div>
+    <div class="auth-tagline">Mercado de facturas</div>
+    <div style="font-size:48px;margin:8px 0 12px;">✕</div>
+    <div class="estado-pill ep-rechazado">Acceso denegado</div>
+    <h2 style="margin-bottom:8px;">Tu cuenta no fue aprobada</h2>
+    <p class="sub">Si creés que es un error, contactanos a <b>soporte@yerbal.com.ar</b></p>
+    <button class="btn-google" style="justify-content:center;gap:8px;" onclick="cerrarSesion()"><span style="font-size:16px;">←</span> Volver al inicio</button>
+  </div>
+</div>
+
 </body>
 </html>
