@@ -14,10 +14,15 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
-  secret:            process.env.SESSION_SECRET!,
+  secret:            process.env.SESSION_SECRET ?? 'dev-secret-cambiar',
   resave:            false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, secure: process.env.NODE_ENV === 'production', maxAge: 7 * 24 * 3600000 },
+  cookie: {
+    httpOnly: true,
+    secure:   false,   // ← false aunque uses HTTPS en Codespaces
+    sameSite: 'lax',   // ← necesario para el redirect de Google
+    maxAge:   7 * 24 * 3600000,
+  },
 }));
 
 app.use(passport.initialize());
