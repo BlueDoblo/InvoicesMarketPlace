@@ -10,6 +10,8 @@ import facturasRouter from './routes/facturas';
 const app  = express();
 const PORT = process.env.PORT ?? 3000;
 
+app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -19,8 +21,8 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure:   false,   // ← false aunque uses HTTPS en Codespaces
-    sameSite: 'lax',   // ← necesario para el redirect de Google
+    secure:   true,
+    sameSite: 'none' as const,
     maxAge:   7 * 24 * 3600000,
   },
 }));
@@ -34,7 +36,6 @@ app.use(authRouter);
 app.use(adminRouter);
 app.use(facturasRouter);
 
-// SPA fallback
 app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 
 app.listen(PORT, () => {
