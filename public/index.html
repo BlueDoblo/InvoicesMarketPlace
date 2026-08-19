@@ -449,6 +449,7 @@ h1{
     <div class="navitem" data-screen="cargar" onclick="goTo('cargar')"><span class="ico">＋</span> Publicar factura</div>
     <div class="navitem" data-screen="ofertas" onclick="goTo('ofertas')"><span class="ico">◎</span> Ofertas recibidas <span id="badge-ofertas" style="display:none; background:var(--terracota); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:auto;">2</span></div>
     <div class="navitem" data-screen="admin" onclick="goTo('admin')"><span class="ico">✓</span> Aprobaciones</div>
+    <div class="navitem" data-screen="usuarios" onclick="goTo('usuarios')"><span class="ico">👤</span> Usuarios <span id="badge-usuarios" style="display:none; background:var(--terracota); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:auto;"></span></div>
     <div class="navitem" data-screen="rechazadas" onclick="goTo('rechazadas')"><span class="ico">✕</span> Rechazadas</div>
     <div class="navitem" data-screen="seguimiento" onclick="goTo('seguimiento')"><span class="ico">↻</span> Mis operaciones</div>
 
@@ -726,6 +727,43 @@ h1{
       </table>
     </div>
 
+    <!-- ===================== USUARIOS ===================== -->
+    <div class="screen" id="screen-usuarios">
+      <h1>Gestión de usuarios</h1>
+      <div class="subtitle">Aprobá o rechazá cuentas nuevas y asignales un rol para que puedan operar en la plataforma.</div>
+
+      <!-- Tabs -->
+      <div style="display:flex; gap:0; margin-bottom:24px; border-bottom:2px solid var(--linea);">
+        <div id="tab-pendientes" onclick="switchTabUsuarios('pendientes')"
+          style="padding:10px 22px; cursor:pointer; font-weight:600; font-size:14px; border-bottom:2px solid var(--verde-monte); margin-bottom:-2px; color:var(--verde-monte);">
+          Pendientes <span id="tab-badge-pendientes" style="background:var(--terracota);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;"></span>
+        </div>
+        <div id="tab-todos" onclick="switchTabUsuarios('todos')"
+          style="padding:10px 22px; cursor:pointer; font-size:14px; color:var(--marron); opacity:.5;">
+          Todos los usuarios
+        </div>
+      </div>
+
+      <!-- Pendientes -->
+      <div id="panel-pendientes">
+        <div id="usuarios-pendientes-lista"></div>
+        <div id="usuarios-pendientes-empty" class="empty-state" style="display:none;">
+          <div class="ico">✓</div>
+          <div>No hay cuentas pendientes de revisión.</div>
+        </div>
+      </div>
+
+      <!-- Todos -->
+      <div id="panel-todos" style="display:none;">
+        <table class="admin-table" id="tabla-todos-usuarios">
+          <tr>
+            <th>Usuario</th><th>Email</th><th>Rol</th><th>Estado</th><th>Ingresó</th><th></th>
+          </tr>
+          <tbody id="todos-usuarios-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- ===================== RECHAZADAS ===================== -->
     <div class="screen" id="screen-rechazadas">
       <h1>Facturas rechazadas</h1>
@@ -741,6 +779,7 @@ h1{
         <div class="ico">🧉</div><div>Todavía no hay facturas rechazadas.</div>
       </div>
     </div>
+
 
     <!-- ===================== SEGUIMIENTO ===================== -->
     <div class="screen" id="screen-seguimiento">
@@ -1034,6 +1073,60 @@ h1{
     <h3>Factura rechazada</h3>
     <p id="confirm-rechazo-texto">La factura fue movida al listado de rechazadas con el motivo indicado.</p>
     <button class="btn-primary" style="width:100%;" onclick="closeModal('modal-confirm-rechazo'); goTo('rechazadas')">Ver rechazadas</button>
+  </div>
+</div>
+
+<!-- MODAL APROBAR USUARIO -->
+<div class="modal-overlay" id="modal-aprobar-usuario">
+  <div class="modal" style="max-width:460px; text-align:left;">
+    <h3 style="font-family:'Fraunces'; color:var(--verde-monte); margin-bottom:6px;">Aprobar cuenta</h3>
+    <div style="font-size:14px; font-weight:600; margin-bottom:2px;" id="mu-nombre"></div>
+    <div style="font-size:13px; opacity:.6; margin-bottom:20px;" id="mu-email"></div>
+
+    <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:8px; color:var(--verde-monte);">Asignar rol <span style="color:var(--terracota);">*</span></label>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:22px;">
+      <label style="display:flex; align-items:center; gap:12px; padding:14px 16px; border:1.5px solid var(--linea); border-radius:6px; cursor:pointer;" id="rol-opt-prestamista">
+        <input type="radio" name="mu-rol" value="PRESTAMISTA" style="accent-color:var(--verde-yerba);">
+        <div>
+          <div style="font-weight:600; font-size:14px;">Prestamista</div>
+          <div style="font-size:12px; opacity:.6;">Puede ver el marketplace y enviar ofertas de financiación.</div>
+        </div>
+      </label>
+      <label style="display:flex; align-items:center; gap:12px; padding:14px 16px; border:1.5px solid var(--linea); border-radius:6px; cursor:pointer;" id="rol-opt-emisor">
+        <input type="radio" name="mu-rol" value="EMISOR" style="accent-color:var(--verde-yerba);">
+        <div>
+          <div style="font-weight:600; font-size:14px;">Productor (Emisor)</div>
+          <div style="font-size:12px; opacity:.6;">Puede publicar facturas y gestionar las ofertas que recibe.</div>
+        </div>
+      </label>
+      <label style="display:flex; align-items:center; gap:12px; padding:14px 16px; border:1.5px solid var(--linea); border-radius:6px; cursor:pointer;" id="rol-opt-admin">
+        <input type="radio" name="mu-rol" value="ADMIN" style="accent-color:var(--verde-yerba);">
+        <div>
+          <div style="font-weight:600; font-size:14px;">Admin plataforma</div>
+          <div style="font-size:12px; opacity:.6;">Acceso completo: aprobaciones, configuración y gestión de usuarios.</div>
+        </div>
+      </label>
+    </div>
+
+    <div id="mu-error" style="display:none; color:#9B3B3B; font-size:12px; margin-bottom:12px;">Seleccioná un rol antes de aprobar.</div>
+
+    <div style="display:flex; gap:10px;">
+      <button class="btn-secondary" style="flex:1;" onclick="closeModal('modal-aprobar-usuario')">Cancelar</button>
+      <button class="btn-primary" style="flex:1;" onclick="confirmarAprobacionUsuario()">Aprobar y asignar rol</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RECHAZAR USUARIO -->
+<div class="modal-overlay" id="modal-rechazar-usuario">
+  <div class="modal" style="max-width:420px; text-align:left;">
+    <h3 style="font-family:'Fraunces'; color:#9B3B3B; margin-bottom:6px;">Rechazar cuenta</h3>
+    <div style="font-size:14px; font-weight:600; margin-bottom:16px;" id="mur-nombre"></div>
+    <p style="font-size:13.5px; opacity:.7; margin-bottom:20px;">El usuario va a ver la pantalla de "acceso denegado" la próxima vez que intente ingresar. Esta acción se puede revertir después si es necesario.</p>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-secondary" style="flex:1;" onclick="closeModal('modal-rechazar-usuario')">Cancelar</button>
+      <button class="btn-terra" style="flex:1;" onclick="confirmarRechazoUsuario()">Sí, rechazar</button>
+    </div>
   </div>
 </div>
 
@@ -1349,6 +1442,7 @@ function goTo(screen){
   if(screen === 'marketplace') renderMarketplace();
   if(screen === 'admin') renderAdmin();
   if(screen === 'rechazadas') renderRechazadas();
+  if(screen === 'usuarios') renderUsuariosPendientes();
 
   window.scrollTo(0,0);
 }
@@ -1360,7 +1454,7 @@ function setRole(role){
   const acceso = {
     prestamista: ['marketplace', 'seguimiento'],
     emisor:      ['marketplace', 'cargar', 'ofertas', 'seguimiento'],
-    admin:       ['marketplace', 'cargar', 'ofertas', 'admin', 'rechazadas', 'seguimiento'],
+    admin:       ['marketplace', 'cargar', 'ofertas', 'admin', 'usuarios', 'rechazadas', 'seguimiento'],
   };
 
   const permitidas = acceso[role] || [];
@@ -1643,9 +1737,7 @@ function verificarAFIP(){
     </div>`;
 }
 
-// ===== HELPERS =====
-function $id(id){ return document.getElementById(id); }
-
+// ===== AUTH (simulación mockup) =====
 // ===== AUTH REAL =====
 let _usuario = null;
 
@@ -1686,7 +1778,7 @@ async function iniciarApp() {
   ['auth-login','auth-revision','auth-denegado'].forEach(id => $id(id)?.classList.add('hidden'));
   mostrarUsuarioNav();
   renderMarketplaceReal();
-  if (rol === 'admin') { renderAdminReal(); renderRechazadasReal(); }
+  if (rol === 'admin') { renderAdminReal(); renderRechazadasReal(); renderUsuariosPendientes(); }
 }
 
 function mostrarUsuarioNav() {
@@ -1907,13 +1999,180 @@ window.iniciarRechazo = function() {
   }).catch(e => alert(e.error || 'Error'));
 };
 
+// ===== GESTIÓN DE USUARIOS =====
+let _usuarioEnRevision = null;
+
+async function renderUsuariosPendientes() {
+  const lista  = $id('usuarios-pendientes-lista');
+  const empty  = $id('usuarios-pendientes-empty');
+  const badge  = $id('badge-usuarios');
+  const tabBadge = $id('tab-badge-pendientes');
+  if (!lista) return;
+
+  lista.innerHTML = '<div style="opacity:.5;padding:20px;">Cargando...</div>';
+
+  try {
+    const pendientes = await api('/api/admin/usuarios/pendientes');
+
+    // Actualizar badges
+    if (badge)    { badge.textContent = pendientes.length; badge.style.display = pendientes.length > 0 ? 'inline' : 'none'; }
+    if (tabBadge) { tabBadge.textContent = pendientes.length; tabBadge.style.display = pendientes.length > 0 ? 'inline' : 'none'; }
+
+    if (!pendientes.length) {
+      lista.innerHTML = '';
+      if (empty) empty.style.display = 'block';
+      return;
+    }
+    if (empty) empty.style.display = 'none';
+
+    lista.innerHTML = '';
+    pendientes.forEach(u => {
+      const fecha = new Date(u.createdAt).toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' });
+      const inicial = (u.nombre || u.email || 'U')[0].toUpperCase();
+      const card = document.createElement('div');
+      card.className = 'box';
+      card.style.cssText = 'margin-bottom:14px; border-left:4px solid var(--terracota);';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:46px;height:46px;border-radius:50%;background:var(--terracota);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:#fff;flex-shrink:0;">${inicial}</div>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:var(--verde-monte);">${u.nombre}</div>
+              <div style="font-size:13px; opacity:.6;">${u.email}</div>
+              <div style="font-size:11.5px; opacity:.45; margin-top:2px; font-family:'JetBrains Mono';">Solicitó acceso el ${fecha}</div>
+            </div>
+          </div>
+          <span class="badge parcial">Pendiente</span>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="btn-mini rechazar" style="flex:1; padding:10px; font-size:13px;" onclick="abrirRechazarUsuario('${u.id}','${u.nombre.replace(/'/g,"\\'")}')">✕ Rechazar</button>
+          <button class="btn-mini aprobar" style="flex:1; padding:10px; font-size:13px;" onclick="abrirAprobarUsuario('${u.id}','${u.nombre.replace(/'/g,"\\'")}','${u.email}')">✓ Aprobar y asignar rol</button>
+        </div>`;
+      lista.appendChild(card);
+    });
+  } catch(e) {
+    lista.innerHTML = '<div style="opacity:.5;padding:20px;">Error al cargar usuarios.</div>';
+  }
+}
+
+async function renderTodosUsuarios() {
+  const tbody = $id('todos-usuarios-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;opacity:.5;padding:20px;">Cargando...</td></tr>';
+  try {
+    const usuarios = await api('/api/admin/usuarios');
+    tbody.innerHTML = '';
+    const rolLabel = { ADMIN:'Admin', EMISOR:'Productor', PRESTAMISTA:'Prestamista', PENDIENTE:'Sin rol' };
+    const estadoLabel = { ACTIVA:'Activa', PENDIENTE_APROBACION:'Pendiente', RECHAZADA:'Rechazada', SUSPENDIDA:'Suspendida' };
+    const estadoBadge = { ACTIVA:'disponible', PENDIENTE_APROBACION:'parcial', RECHAZADA:'vendida', SUSPENDIDA:'vendida' };
+    usuarios.forEach(u => {
+      const inicial = (u.nombre || 'U')[0].toUpperCase();
+      const fecha = new Date(u.createdAt).toLocaleDateString('es-AR');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--verde-yerba);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--verde-monte);flex-shrink:0;">${inicial}</div>
+            <span style="font-weight:600;">${u.nombre}</span>
+          </div>
+        </td>
+        <td style="font-size:13px;opacity:.7;">${u.email}</td>
+        <td><span class="badge disponible" style="font-size:11px;">${rolLabel[u.rol] || u.rol}</span></td>
+        <td><span class="badge ${estadoBadge[u.estadoCuenta] || 'parcial'}" style="font-size:11px;">${estadoLabel[u.estadoCuenta] || u.estadoCuenta}</span></td>
+        <td style="font-size:12px;opacity:.6;font-family:'JetBrains Mono';">${fecha}</td>
+        <td class="row-actions">
+          ${u.estadoCuenta === 'PENDIENTE_APROBACION' ? `<button class="btn-mini aprobar" onclick="abrirAprobarUsuario('${u.id}','${u.nombre.replace(/'/g,"\\'")}','${u.email}')">Aprobar</button>` : ''}
+          ${u.estadoCuenta === 'ACTIVA' ? `<button class="btn-mini ver" onclick="cambiarRolUsuario('${u.id}','${u.nombre.replace(/'/g,"\\'")}','${u.email}')">Cambiar rol</button>` : ''}
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="6">Error.</td></tr>'; }
+}
+
+function switchTabUsuarios(tab) {
+  const esPendientes = tab === 'pendientes';
+  $id('panel-pendientes').style.display = esPendientes ? 'block' : 'none';
+  $id('panel-todos').style.display      = esPendientes ? 'none'  : 'block';
+
+  const activo   = 'border-bottom:2px solid var(--verde-monte); margin-bottom:-2px; color:var(--verde-monte); font-weight:600; font-size:14px; padding:10px 22px; cursor:pointer;';
+  const inactivo = 'color:var(--marron); opacity:.5; font-size:14px; padding:10px 22px; cursor:pointer;';
+  $id('tab-pendientes').style.cssText = esPendientes ? activo : inactivo;
+  $id('tab-todos').style.cssText      = esPendientes ? inactivo : activo;
+
+  if (!esPendientes) renderTodosUsuarios();
+}
+
+function abrirAprobarUsuario(id, nombre, email) {
+  _usuarioEnRevision = { id, nombre, email };
+  if ($id('mu-nombre')) $id('mu-nombre').textContent = nombre;
+  if ($id('mu-email'))  $id('mu-email').textContent  = email;
+  // Limpiar selección
+  document.querySelectorAll('input[name="mu-rol"]').forEach(r => r.checked = false);
+  document.querySelectorAll('#modal-aprobar-usuario label[id^="rol-opt"]').forEach(l => {
+    l.style.borderColor = 'var(--linea)';
+    l.style.background  = '';
+  });
+  if ($id('mu-error')) $id('mu-error').style.display = 'none';
+  openModal('modal-aprobar-usuario');
+
+  // Highlight al seleccionar
+  document.querySelectorAll('input[name="mu-rol"]').forEach(r => {
+    r.onchange = () => {
+      document.querySelectorAll('#modal-aprobar-usuario label[id^="rol-opt"]').forEach(l => {
+        l.style.borderColor = 'var(--linea)'; l.style.background = '';
+      });
+      r.closest('label').style.borderColor = 'var(--verde-yerba)';
+      r.closest('label').style.background  = 'rgba(124,154,76,0.07)';
+      if ($id('mu-error')) $id('mu-error').style.display = 'none';
+    };
+  });
+}
+
+function cambiarRolUsuario(id, nombre, email) {
+  abrirAprobarUsuario(id, nombre, email);
+}
+
+async function confirmarAprobacionUsuario() {
+  const rolInput = document.querySelector('input[name="mu-rol"]:checked');
+  if (!rolInput) {
+    if ($id('mu-error')) $id('mu-error').style.display = 'block'; return;
+  }
+  try {
+    await api(`/api/admin/usuarios/${_usuarioEnRevision.id}/aprobar`, {
+      method: 'POST',
+      body: JSON.stringify({ rol: rolInput.value }),
+    });
+    closeModal('modal-aprobar-usuario');
+    renderUsuariosPendientes();
+    renderTodosUsuarios();
+    // Mostrar confirmación
+    const rolNombre = { PRESTAMISTA:'Prestamista', EMISOR:'Productor', ADMIN:'Admin plataforma' };
+    alert(`✓ ${_usuarioEnRevision.nombre} aprobado como ${rolNombre[rolInput.value]}.`);
+  } catch(e) { alert(e.error || 'Error al aprobar.'); }
+}
+
+function abrirRechazarUsuario(id, nombre) {
+  _usuarioEnRevision = { id, nombre };
+  if ($id('mur-nombre')) $id('mur-nombre').textContent = nombre;
+  openModal('modal-rechazar-usuario');
+}
+
+async function confirmarRechazoUsuario() {
+  try {
+    await api(`/api/admin/usuarios/${_usuarioEnRevision.id}/rechazar`, { method: 'POST' });
+    closeModal('modal-rechazar-usuario');
+    renderUsuariosPendientes();
+    alert(`La cuenta de ${_usuarioEnRevision.nombre} fue rechazada.`);
+  } catch(e) { alert(e.error || 'Error al rechazar.'); }
+}
+
 // ---------- INIT REAL ----------
 window._rolActivo = 'prestamista';
 (function(){
   const acceso = {
     prestamista: ['marketplace', 'seguimiento'],
     emisor:      ['marketplace', 'cargar', 'ofertas', 'seguimiento'],
-    admin:       ['marketplace', 'cargar', 'ofertas', 'admin', 'rechazadas', 'seguimiento'],
+    admin:       ['marketplace', 'cargar', 'ofertas', 'admin', 'usuarios', 'rechazadas', 'seguimiento'],
   };
   document.querySelectorAll('.navitem[data-screen]').forEach(n => {
     n.style.display = acceso['prestamista'].includes(n.dataset.screen) ? 'flex' : 'none';
