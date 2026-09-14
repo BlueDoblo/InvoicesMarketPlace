@@ -30,13 +30,15 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.use(express.static(path.join(__dirname, '..', 'public')));
+/*app.use(express.static(path.join(__dirname, '..', 'public')));*/
+app.use(express.static(path.join(__dirname, '..', '..', 'public')));
 
 app.use(authRouter);
 app.use(adminRouter);
 app.use(facturasRouter);
 
-app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
+/*app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));*/
+app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', '..', 'public', 'index.html')));
 
 app.listen(PORT, () => {
   console.log(`\n🌿 Yerbal corriendo en http://localhost:${PORT}\n`);
