@@ -4,8 +4,9 @@
   "description": "Plataforma de intercambio de facturas de yerba mate",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
+    "build": "npx prisma generate && tsc",
+    "start": "node dist/src/server.js",
+    "migrate:deploy": "npx prisma migrate deploy",
     "seed": "tsx prisma/seed.ts",
     "studio": "prisma studio",
     "migrate": "prisma migrate dev"

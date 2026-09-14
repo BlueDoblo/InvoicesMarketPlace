@@ -1,0 +1,3 @@
+[deploy]
+startCommand = "npx prisma migrate deploy && node dist/src/server.js"
+buildCommand = "npx prisma generate && tsc"
